@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مذاكرة هواوي Cloud — نسخة الموبايل</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f6; --surface:#ffffff; --surface-alt:#f4f6fb; --text:#16233a;
+  --dim:#5b6b82; --border:#d9e0ec; --accent:#c7000b; --teal:#0e7c6b;
+  --teal-bg:#e2f3ef; --amber:#b45309; --amber-bg:#fdf0dd; --red-bg:#fde8e9;
+  --navy:#16233a; --blue:#1d4ed8; --blue-bg:#e0ecfd; --green-bg:#e6f4ea;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1320; --surface:#172136; --surface-alt:#1d2a44; --text:#eef2f9;
+    --dim:#9fb0c7; --border:#2a3a58; --accent:#ff4d55; --teal:#3ec9ae;
+    --teal-bg:#123730; --amber:#f2b15c; --amber-bg:#3d2c12; --red-bg:#3d1a1e;
+    --navy:#0a0f1a; --blue:#7aa7ff; --blue-bg:#1c2c52; --green-bg:#14301f;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+input{font:inherit}
+.en{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em}
+main{max-width:42rem;margin:0 auto;padding:0 .75rem 2.5rem}
+.muted{color:var(--dim)} .small{font-size:.75rem} .tiny{font-size:.6875rem}
+.card{background:var(--surface);border-radius:1rem;box-shadow:0 1px 3px rgba(10,20,40,.08)}
+.chev{width:.55rem;height:.55rem;border-left:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(-45deg);transition:transform .15s;flex-shrink:0;margin-inline:.35rem}
+.chev.open{transform:rotate(135deg)}
+.chev.back{transform:rotate(45deg);border-color:var(--text)}
+.bar{height:.5rem;flex:1;background:var(--border);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .25s}
+.rowbtn{display:flex;width:100%;align-items:center;gap:.75rem;padding:.75rem;text-align:right}
+.iconbox{width:2.5rem;height:2.5rem;border-radius:.625rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+.backbar{position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -.75rem;padding:.5rem .75rem .5rem;padding-top:max(.5rem,env(safe-area-inset-top,0px))}
+.backbtn{width:2.25rem;height:2.25rem;border-radius:.5rem;background:var(--surface);box-shadow:0 1px 3px rgba(10,20,40,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+h1{font-size:1rem;margin:0;line-height:1.35}
+.opt{display:flex;width:100%;align-items:flex-start;gap:.5rem;border-radius:.75rem;padding:.625rem .75rem;text-align:right;font-size:.875rem;line-height:1.7;background:var(--surface-alt)}
+.opt .letter{width:1.5rem;height:1.5rem;border-radius:.375rem;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.opt.right{background:var(--teal-bg);box-shadow:inset 0 0 0 1px var(--teal)}
+.opt.wrong{background:var(--red-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.picked{background:var(--blue-bg);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt:disabled{cursor:default;opacity:1}
+.term{background:var(--surface-alt);border-radius:.75rem;padding:.625rem .75rem}
+.chip{display:inline-block;border-radius:99px;padding:.25rem .625rem;font-size:.6875rem;font-weight:700;background:var(--blue-bg);color:var(--blue)}
+.dbox{border:2px dashed var(--border);border-radius:.75rem;padding:.625rem}
+.dcell{border-radius:.5rem;padding:.5rem;text-align:center;font-size:.75rem;font-weight:700}
+ul.tight{margin:.625rem 0 0;padding:0;list-style:none}
+ul.tight li{display:flex;gap:.5rem;font-size:.875rem;line-height:1.7;margin-top:.375rem}
+ul.tight li::before{content:"";width:.375rem;height:.375rem;border-radius:99px;background:var(--accent);margin-top:.65rem;flex-shrink:0}
+.btn{border-radius:.75rem;padding:.75rem 1rem;font-size:.875rem;font-weight:700;text-align:center}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-soft{background:var(--surface-alt)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* ===== بيانات الدروس =====
+   لإضافة دروس جديدة: زوّد Lesson جوه الفصل المناسب في DATA.COURSES بنفس الشكل،
+   والمصطلحات بتتجمع تلقائيًا في القاموس من خطوات الدروس + GLOSSARY_EXTRA. */
+var DATA = {"COURSES":[{"id":"cloud-service","titleEn":"HCIA-Cloud Service V3.5","title":"خدمات السحابة","note":"الكورس الأساسي لخدمات HUAWEI CLOUD","chapters":[{"id":"cs-ch1","title":"أساسيات السحابة","titleEn":"01 Cloud Basics","lessons":[{"id":"cs-l1","title":"أساسيات الحوسبة السحابية","titleEn":"Cloud Computing Basics","steps":[{"id":"cs-l1-s1","title":"ليه ظهرت السحابة أصلًا؟ مشاكل السيرفرات القديمة","body":["زمان كل شركة كانت بتشتري سيرفراتها بنفسها وتحطها عندها. المشكلة إن السيرفر بيشتغل بكامل طاقته وقت الذروة بس، وباقي اليوم قاعد فاضي تقريبًا، فالشركة دافعة تمن جهاز مش بتستغله.","وكمان التوسّع بطيء: لو موقعك كبر فجأة وعايز قوة أكتر، لازم تشتري جهاز جديد وتستنى يوصلك ويتركب. ولو الجهاز الوحيد اللي عندك وقع، شغلك كله وقف.","مع انتشار الموبايل والبيانات الضخمة والذكاء الاصطناعي، الطلب بقى ضخم ومتغير بسرعة، فظهرت الحاجة لحل مرن: قوة حوسبة جاهزة على الإنترنت تاخد منها على قد احتياجك."],"bullets":["استغلال ضعيف للسيرفرات: الجهاز شغال طول الوقت ومستغل جزء صغير من قوته","تكلفة عالية: شراء + كهرباء + تبريد + صيانة + مكان","توسّع بطيء: زيادة القوة محتاجة شراء وتركيب أجهزة جديدة","خطر الوقوع: عطل جهاز واحد ممكن يوقف الخدمة كلها"],"terms":[{"en":"Server","pron":"سيرفر","meaning":"كمبيوتر قوي شغال على طول عشان يقدم خدمة لغيره، زي ما يستضيف موقع أو تطبيق.","example":"لما تفتح موقع، جهازك بيطلب الصفحة من الـ Server بتاع الموقع."},{"en":"Utilization","pron":"يوتيليزيشن","meaning":"نسبة استغلال الجهاز لقوته. لو السيرفر مستغل 10% بس، يبقى 90% من فلوسه ضايعة."}],"example":"تخيل محل اشترى عربية نقل كبيرة عشان يوصل طلبات يوم واحد في الأسبوع، وباقي الأيام العربية واقفة. ده بالظبط اللي كان بيحصل مع السيرفرات.","question":{"id":"cs-l1-q1","q":"شركة عندها سيرفر بيشتغل بكامل قوته ساعتين بس في اليوم وباقي اليوم شبه فاضي، ولو عايزة تزود قوته لازم تشتري جهاز جديد. دي مشكلة إيه أساسًا؟","options":["استغلال ضعيف للموارد وتوسّع بطيء في الطريقة التقليدية","ضعف سرعة الإنترنت عند العملاء","قلة عدد الموظفين في الشركة","مشكلة في تصميم موقع الشركة"],"correct":0,"explain":"دي بالظبط مشاكل الطريقة التقليدية اللي السحابة جت تحلها: استغلال ضعيف، تكلفة عالية، وتوسّع بطيء."}},{"id":"cs-l1-s2","title":"الحل اتبنى على 3 مراحل: تجميع، افتراضية، سحابة","body":["الحل مجاش مرة واحدة، اتبنى على مراحل. أول مرحلة: نجمع موارد أجهزة كتير في مكان واحد مشترك بدل ما كل واحد لوحده. تاني مرحلة: نقسم الجهاز الواحد القوي لأجهزة افتراضية صغيرة كتير، كل واحد معزول عن التاني.","تالت مرحلة هي السحابة نفسها: الموارد دي كلها بتتدار من مكان واحد، وبتتوزع تلقائيًا، وانت بتطلب اللي محتاجه بنفسك من غير ما تكلم حد."],"diagram":"vm","terms":[{"en":"Resource Pooling","pron":"ريسورس بولينج","meaning":"تجميع موارد أجهزة كتير (معالجات، رامات، تخزين) في «حوض» واحد مشترك، وكل مستخدم ياخد منه على قد احتياجه.","example":"زي خزان مية كبير بيغذي عمارة كلها بدل ما كل شقة عندها خزان لوحدها."},{"en":"Virtualization","pron":"فيرتشوالايزيشن","meaning":"تقنية بتقسم جهاز حقيقي واحد لأجهزة افتراضية كتير، كل جهاز افتراضي شغال كأنه كمبيوتر مستقل تمامًا."},{"en":"Virtual Machine (VM)","pron":"فيرتشوال ماشين","meaning":"كمبيوتر افتراضي شغال جوه جهاز حقيقي، ليه نظامه وموارده المعزولة عن غيره.","example":"سيرفر واحد قوي ممكن يشيل 10 أجهزة VM، كل واحد لموقع مختلف."}],"question":{"id":"cs-l1-q2","q":"سيرفر حقيقي واحد شايل 8 أجهزة افتراضية، كل واحد فيهم شغال بنظام تشغيل مختلف ومعزول عن الباقيين. التقنية دي اسمها إيه؟","options":["Resource Pooling","Virtualization","Measured Service","Vendor Lock-in"],"correct":1,"explain":"تقسيم الجهاز الحقيقي لأجهزة افتراضية معزولة هو الـ Virtualization، وكل جهاز افتراضي اسمه VM."}},{"id":"cs-l1-s3","title":"تعريف NIST: التعريف اللي بييجي في الامتحان","body":["المعهد الوطني الأمريكي للمعايير (NIST) حط التعريف الرسمي المشهور للحوسبة السحابية. مش مطلوب تحفظه حرفيًا بالإنجليزي، لكن لازم تفهم كلماته المفتاحية لأن أسئلة الامتحان بتلعب عليها.","التعريف بيقول ببساطة: السحابة نموذج بيخليك توصل لموارد حوسبة مشتركة (شبكات، سيرفرات، تخزين، تطبيقات) عن طريق الشبكة، وقت ما تطلبها، وتتجهزلك بسرعة، وبأقل مجهود إداري منك أو من مقدم الخدمة."],"bullets":["On-demand: الموارد متاحة وقت ما تطلبها، مش بمواعيد","Shared pool: حوض موارد مشترك بين مستخدمين كتير","Rapidly provisioned: بتتجهز وتتسلم بسرعة، في دقائق","Minimal management effort: أقل مجهود إدارة من ناحيتك"],"terms":[{"en":"NIST","pron":"نيست","meaning":"المعهد الوطني الأمريكي للمعايير والتقنية، وهو صاحب التعريف الرسمي الأشهر للحوسبة السحابية."},{"en":"On-demand","pron":"أون ديماند","meaning":"عند الطلب: تاخد الخدمة في اللحظة اللي تحتاجها فيها، من غير حجز مسبق ولا انتظار.","example":"زي ما تفتح الحنفية تلاقي مية، مش لازم تطلبها قبلها بيوم."},{"en":"Provisioning","pron":"بروفِجَنينج","meaning":"تجهيز المورد وتسليمه ليك جاهز للاستخدام، زي تجهيز سيرفر جديد بمواصفات معينة."}],"warning":"ركز على الكلمات المفتاحية الأربعة: on-demand، shared pool، rapidly provisioned، minimal management effort. سؤال الامتحان غالبًا هيبدل كلمة منهم بكلمة غلط.","question":{"id":"cs-l1-q3","q":"أي اختيار من دول مش من الكلمات المفتاحية في تعريف NIST للحوسبة السحابية؟","options":["On-demand","Shared pool of resources","Rapidly provisioned","Requires buying your own hardware"],"correct":3,"explain":"السحابة أصلًا بتلغي فكرة شراء أجهزتك بنفسك. الكلمات المفتاحية هي: on-demand، shared pool، rapidly provisioned، minimal management effort."}},{"id":"cs-l1-s4","title":"خصائص NIST الخمسة (احفظهم كويس)","body":["NIST حدد 5 خصائص أساسية، لو واحدة ناقصة يبقى اللي قدامك مش سحابة بجد. دول من أهم ما في الفصل كله."],"bullets":["On-demand self-service: تطلب وتشغل الموارد بنفسك من غير ما تكلم مقدم الخدمة","Broad network access: توصل للخدمة من أي مكان وأي جهاز عن طريق الشبكة","Resource pooling: الموارد متجمعة في حوض مشترك بيخدم مستخدمين كتير","Rapid elasticity: تكبر وتصغر بسرعة على قد الطلب، في أي لحظة","Measured service: الاستخدام بيتم قياسه وبتدفع على قد ما استهلكت بس"],"terms":[{"en":"Elasticity","pron":"إيلاستيسيتي","meaning":"المرونة: الخدمة تكبر وقت الزحمة وتصغر وقت الهدوء تلقائيًا أو بسرعة كبيرة.","example":"موقع نتائج الامتحانات بيكبر يوم النتيجة ويصغر بعدها."},{"en":"Measured Service","pron":"ميجَرد سيرفس","meaning":"خدمة متقاسة: بيتحسب استهلاكك بالظبط وبتدفع على قده، زي عداد الكهرباء.","example":"زي فاتورة الكهرباء: دفعت على قد الكيلووات اللي استهلكتها بس."},{"en":"Self-service","pron":"سيلف سيرفس","meaning":"خدمة ذاتية: انت اللي بتطلب وتدير مواردك بنفسك من لوحة تحكم، من غير وسيط."}],"question":{"id":"cs-l1-q4","q":"تطبيق توصيل بيكبر تلقائيًا وقت الذروة بالليل ويصغر الصبح، والشركة بتدفع على قد الاستهلاك الفعلي بس. الخاصيتين دول اسمهم إيه؟","options":["Broad network access و Resource pooling","Rapid elasticity و Measured service","Self-service و Virtualization","High reliability و Generality"],"correct":1,"explain":"التكبير والتصغير السريع = Rapid elasticity، والدفع على قد الاستهلاك المتقاس = Measured service."}},{"id":"cs-l1-s5","title":"الخصائص الثمانية الإضافية، وفخ الامتحان","body":["غير خصائص NIST الخمسة، الكورس بيذكر 8 خصائص تانية بتوصف السحابة عمومًا: الافتراضية، الاعتمادية العالية، العمومية (تنفع لاستخدامات كتير)، قابلية التوسع العالية، الخدمة عند الطلب، الحجم الضخم جدًا، التكلفة القليلة، والمخاطر المحتملة.","المهم هنا إنك تفرق: الخمسة بتوع NIST هم التعريف الرسمي، والثمانية وصف إضافي. الامتحان بيحب يخلطهم ببعض."],"bullets":["Virtualization: الافتراضية هي أساس تقسيم الموارد","High reliability: اعتمادية عالية، الخدمة نادرًا ما تقع","Generality: تنفع لأي نوع شغل تقريبًا","High scalability: تقدر تكبر لحجم ضخم","On-demand service: خدمة عند الطلب","Extremely large scale: حجم ضخم جدًا من الموارد","Low cost: تكلفة قليلة مقارنة بشراء أجهزة","Potential dangers: مخاطر محتملة زي أمان البيانات والاعتماد على مقدم الخدمة"],"warning":"فخ امتحان مشهور: Low cost و Potential dangers مش من خصائص NIST الخمسة. لو سؤال سأل «أي واحدة من خصائص NIST؟» واختارت low cost هتغلط.","question":{"id":"cs-l1-q5","q":"أي اختيار من دول يعتبر من خصائص NIST الخمسة الأساسية؟","options":["Low cost","Potential dangers","Measured service","Extremely large scale"],"correct":2,"explain":"Measured service من الخمسة بتوع NIST. أما low cost و potential dangers و extremely large scale فمن الثمانية الإضافية."}},{"id":"cs-l1-s6","title":"التقنيات الأساسية اللي السحابة مبنية عليها","body":["السحابة مش تقنية واحدة، دي مجموعة تقنيات شغالة مع بعض: الافتراضية بتقسم الأجهزة، والتخزين الموزع بيحفظ البيانات على أجهزة كتير، والحوسبة الموزعة بتقسم الشغل الكبير على أجهزة كتير تشتغل بالتوازي.","وفوق ده كله فيه الأتمتة اللي بتدير كل حاجة لوحدها، وفكرة تعدد المستأجرين اللي بتخلي عملاء كتير يشاركوا نفس البنية التحتية وكل واحد معزول عن التاني."],"bullets":["Virtualization: تقسيم الجهاز الواحد لأجهزة افتراضية معزولة","Distributed storage: البيانات متوزعة على أجهزة كتير، فلو جهاز وقع البيانات موجودة","Distributed computing: الشغل الكبير بيتقسم ويتوزع على أجهزة كتير (زي MapReduce)","Multi-tenancy: عملاء كتير على نفس البنية التحتية، كل واحد معزول عن التاني","Parallel computing: تنفيذ مهام كتير في نفس الوقت بالتوازي","Automation: إدارة وتشغيل تلقائي من غير تدخل بشري في كل خطوة"],"terms":[{"en":"Distributed Storage","pron":"ديستريبيوتد ستوريدج","meaning":"تخزين موزع: البيانات بتتخزن مقسمة ومكررة على أجهزة كتير، فمفيش نقطة فشل واحدة."},{"en":"Multi-tenancy","pron":"مالتي تينانسي","meaning":"تعدد المستأجرين: عملاء كتير بيشاركوا نفس البنية التحتية، لكن بيانات كل عميل معزولة ومحمية عن الباقيين.","example":"زي عمارة سكنية: مبنى واحد مشترك، لكن كل شقة مقفولة على صاحبها."},{"en":"MapReduce","pron":"ماب ريديوس","meaning":"نموذج حوسبة موزعة بيقسم الشغل الضخم لمهام صغيرة تتوزع على أجهزة كتير، وبعدين يجمع النتائج."},{"en":"Automation","pron":"أوتوميشن","meaning":"الأتمتة: النظام ينفذ مهام التشغيل والإدارة لوحده حسب قواعد محددة، من غير تدخل يدوي كل مرة."}],"question":{"id":"cs-l1-q6","q":"مقدم خدمة سحابية بيستضيف آلاف الشركات على نفس البنية التحتية، وكل شركة بياناتها معزولة تمامًا عن الباقيين. ده مثال على إيه؟","options":["Multi-tenancy","MapReduce","Parallel computing","Measured service"],"correct":0,"explain":"مشاركة نفس البنية التحتية مع عزل كل عميل عن التاني هي الـ Multi-tenancy، زي شقق العمارة الواحدة."}},{"id":"cs-l1-s7","title":"نماذج النشر: السحابة دي بتاعة مين؟","body":["قبل ما تسأل السحابة بتقدم إيه، اسأل: السحابة دي ملك مين ومين يقدر يستخدمها؟ الإجابة بتحدد نموذج النشر، وهم أربعة."],"bullets":["Public cloud: سحابة عامة، مقدم خدمة بيأجرها لأي حد (زي HUAWEI CLOUD)","Private cloud: سحابة خاصة، شركة واحدة بس بتستخدمها، غالبًا لأسباب أمنية","Hybrid cloud: خليط: جزء خاص للحساس وجزء عام للباقي، وشغالين مع بعض","Community cloud: سحابة مجتمع: مجموعة جهات ليها اهتمام مشترك بتشاركها، زي جامعات أو جهات حكومية"],"diagram":"deployment","terms":[{"en":"Public Cloud","pron":"بابليك كلاود","meaning":"سحابة عامة مفتوحة لأي عميل يدفع، ومقدم الخدمة هو اللي بيدير البنية التحتية كلها."},{"en":"Private Cloud","pron":"برايفت كلاود","meaning":"سحابة خاصة بجهة واحدة بس، تحكم وأمان أعلى لكن تكلفة أكبر."},{"en":"Hybrid Cloud","pron":"هايبرد كلاود","meaning":"سحابة هجينة: ربط سحابة خاصة وعامة مع بعض، كل جزء للشغل المناسب ليه.","example":"بنك يحط بيانات العملاء الحساسة في سحابة خاصة، وموقعه العام على سحابة عامة."},{"en":"Community Cloud","pron":"كوميونيتي كلاود","meaning":"سحابة مشتركة بين جهات ليها طبيعة أو متطلبات متشابهة، زي مجموعة بنوك أو جامعات."}],"question":{"id":"cs-l1-q7","q":"بنك بيحفظ بيانات حسابات العملاء في سحابة خاصة عنده، وبيشغل موقعه التسويقي على سحابة عامة، والاتنين مربوطين ببعض. ده نموذج نشر إيه؟","options":["Public cloud","Private cloud","Hybrid cloud","Community cloud"],"correct":2,"explain":"الجمع بين سحابة خاصة للحساس وعامة للباقي في نظام واحد هو الـ Hybrid cloud."}},{"id":"cs-l1-s8","title":"نماذج الخدمة: IaaS و PaaS و SaaS","body":["السؤال التاني: مقدم الخدمة بيديك إيه بالظبط وانت مسؤول عن إيه؟ على حسب الإجابة فيه 3 نماذج خدمة، وكل ما تطلع لفوق، مقدم الخدمة بيشيل عنك شغل أكتر.","فكر فيها كأكل: IaaS زي ما تأجر مطبخ فاضي وتجيب كل حاجة بنفسك. PaaS زي مطبخ مجهز بالأدوات وانت تطبخ بس. SaaS زي ما تطلب أكل جاهز وتاكل على طول."],"diagram":"serviceModels","bullets":["IaaS: بتأجر بنية تحتية (سيرفرات، تخزين، شبكة) وانت تدير النظام والتطبيقات","PaaS: بتاخد منصة جاهزة للتطوير والتشغيل، وتركز على الكود بتاعك بس","SaaS: بتستخدم تطبيق جاهز على الإنترنت، لا تدير ولا تثبت حاجة"],"terms":[{"en":"IaaS","pron":"آي آس","meaning":"Infrastructure as a Service: تأجير البنية التحتية نفسها (سيرفر افتراضي، تخزين، شبكة) وانت مسؤول عن اللي فوقها.","example":"تأجر سيرفر فاضي وتثبت عليه نظامك وبرامجك بنفسك."},{"en":"PaaS","pron":"باس","meaning":"Platform as a Service: منصة جاهزة تبني وتشغل عليها تطبيقك من غير ما تدير السيرفرات اللي تحتها."},{"en":"SaaS","pron":"ساس","meaning":"Software as a Service: برنامج جاهز بتستخدمه من المتصفح على طول، ومقدم الخدمة بيدير كل حاجة.","example":"Gmail: بتفتح وتستخدم، من غير تثبيت ولا صيانة."}],"question":{"id":"cs-l1-q8","q":"فريق بيستخدم Gmail للبريد وGoogle Docs للمستندات من المتصفح مباشرة من غير تثبيت أو إدارة أي سيرفرات. ده نموذج خدمة إيه؟","options":["IaaS","PaaS","SaaS","Private cloud"],"correct":2,"explain":"تطبيق جاهز بتستخدمه على طول ومقدم الخدمة بيدير كل اللي تحته = SaaS. أما Private cloud فده نموذج نشر مش نموذج خدمة."}},{"id":"cs-l1-s9","title":"السحابة العامة: المميزات والعيوب","body":["السحابة العامة هي اللي هتتعامل معاها في الكورس ده كله، فلازم تعرف مميزاتها وعيوبها لأن الامتحان بيحب أسئلة المقارنة."],"bullets":["مميزات: مفيش تكلفة شراء أجهزة في الأول، توسّع سريع، صيانة على مقدم الخدمة، وصول من أي مكان","عيوب: اعتماد على الإنترنت، تحكم أقل في البنية التحتية، قلق على أمان البيانات وخصوصيتها","عيب مهم اسمه Vendor lock-in: لو بنيت شغلك على خدمات خاصة بمقدم واحد، النقل لمقدم تاني بيبقى صعب ومكلف"],"terms":[{"en":"Vendor Lock-in","pron":"فيندور لوك إن","meaning":"الارتباط بمقدم خدمة واحد لدرجة إن الانتقال لغيره يبقى صعب أو مكلف، بسبب اعتمادك على خدماته الخاصة.","example":"زي ما تحفظ كل صورك في تطبيق بصيغة خاصة بيه، فمتقدرش تنقلها بسهولة."}],"question":{"id":"cs-l1-q9","q":"شركة بنت نظامها كله على خدمات خاصة بمقدم سحابة واحد، ولما فكرت تنقل لمقدم تاني لقت النقل صعب ومكلف جدًا. المشكلة دي اسمها إيه؟","options":["Rapid elasticity","Vendor lock-in","Multi-tenancy","Resource pooling"],"correct":1,"explain":"صعوبة الانتقال من مقدم خدمة لآخر بسبب الاعتماد على خدماته الخاصة هي الـ Vendor lock-in، من عيوب السحابة العامة المعروفة."}}],"summary":["تعريف NIST وكلماته المفتاحية: on-demand، shared pool، rapidly provisioned، minimal management effort","خصائص NIST الخمسة: on-demand self-service، broad network access، resource pooling، rapid elasticity، measured service","الخصائص الثمانية الإضافية مش هي الخمسة: low cost و potential dangers فخ امتحان","ليه ظهرت السحابة: استغلال ضعيف، تكلفة عالية، توسّع بطيء، خطر عطل الجهاز الواحد","نماذج النشر الأربعة: public، private، hybrid، community — البنك الحساس + الموقع العام = hybrid","نماذج الخدمة: IaaS بنية تحتية، PaaS منصة، SaaS تطبيق جاهز (Gmail)","تقنيات أساسية: virtualization، distributed storage/computing، multi-tenancy، automation","عيب مهم للسحابة العامة: vendor lock-in"]},{"id":"cs-l2","title":"التعريف بـ HUAWEI CLOUD","titleEn":"HUAWEI CLOUD Overview","steps":[{"id":"cs-l2-s1","title":"إيه هي HUAWEI CLOUD؟","body":["HUAWEI CLOUD هي السحابة العامة بتاعة شركة هواوي: بدل ما تشتري سيرفراتك، بتأجر من هواوي قوة حوسبة وتخزين وشبكات وخدمات ذكاء اصطناعي وبيانات عن طريق الإنترنت، وبتدفع على قد استخدامك.","هي بتقدم نماذج الخدمة اللي عرفناها: IaaS و PaaS، وفوقهم خدمات جاهزة للذكاء الاصطناعي وتحليل البيانات. الكورس ده كله هيشرح خدماتها خدمة خدمة."],"warning":"في أول المحاضرة أرقام تسويقية كتير (عدد الدول ومراكز البيانات وكده). دي مش مهمة للامتحان، ركز على فهم الخدمات نفسها.","terms":[{"en":"HUAWEI CLOUD","pron":"هواوي كلاود","meaning":"منصة السحابة العامة من هواوي، بتأجر منها موارد وخدمات حوسبة عن طريق الإنترنت."}],"question":{"id":"cs-l2-q1","q":"أي وصف أدق لـ HUAWEI CLOUD؟","options":["برنامج بيتثبت على جهازك الشخصي","سحابة عامة بتأجر منها موارد وخدمات حوسبة عن طريق الإنترنت","سحابة خاصة بشركة هواوي بس ومحدش تاني بيستخدمها","جهاز سيرفر بتشتريه من هواوي"],"correct":1,"explain":"HUAWEI CLOUD سحابة عامة: أي عميل يقدر يأجر مواردها وخدماتها عن طريق الإنترنت ويدفع على قد استخدامه."}},{"id":"cs-l2-s2","title":"فئات الخدمات: خريطة الكورس كله","body":["خدمات HUAWEI CLOUD متقسمة فئات، وكل فصل جاي في الكورس بيشرح فئة منهم. لو حفظت الخريطة دي، كل خدمة جديدة هتعرف مكانها على طول.","وفيه أسماء هتتكرر معاك طول الكورس، اتعرف عليها من دلوقتي: ECS للسيرفرات، VPC للشبكة، OBS للتخزين، RDS لقواعد البيانات، IAM للصلاحيات."],"diagram":"categories","bullets":["Compute: الحوسبة — سيرفرات افتراضية زي ECS","Storage: التخزين — زي OBS و EVS","Network: الشبكات — زي VPC و ELB","Database: قواعد البيانات — زي RDS","Security: الأمان والصلاحيات — زي IAM","EI / AI: الذكاء الاصطناعي وخدمات البيانات الذكية","IoT: إنترنت الأشياء، أجهزة وحساسات متصلة","Big Data: تحليل البيانات الضخمة","Application: خدمات التطبيقات زي API Gateway","O&M: التشغيل والمراقبة والإدارة"],"terms":[{"en":"ECS","pron":"إي سي إس","meaning":"Elastic Cloud Server: سيرفر افتراضي بتأجره من هواوي وتشغل عليه موقعك أو تطبيقك، وتكبره وتصغره حسب الحاجة."},{"en":"VPC","pron":"في بي سي","meaning":"Virtual Private Cloud: شبكة افتراضية خاصة بيك جوه السحابة، بتعزل مواردك وبتتحكم في عناوينها وقواعدها."},{"en":"OBS","pron":"أو بي إس","meaning":"Object Storage Service: خدمة تخزين ملفات وبيانات بكميات ضخمة، زي صور وفيديوهات ونسخ احتياطية."},{"en":"IAM","pron":"آي إيه إم","meaning":"Identity and Access Management: إدارة الهويات والصلاحيات، مين يقدر يدخل ويعمل إيه."}],"question":{"id":"cs-l2-q2","q":"عايز تخزن ملايين الصور والفيديوهات بتاعة تطبيقك على HUAWEI CLOUD. أنسب خدمة من دول إيه؟","options":["ECS","OBS","IAM","VPC"],"correct":1,"explain":"OBS هي خدمة تخزين الملفات والبيانات الضخمة. ECS سيرفر، VPC شبكة، IAM صلاحيات."}},{"id":"cs-l2-s3","title":"الحساب والمستخدم والوكالة: مين صاحب إيه؟","body":["أول ما تسجل في HUAWEI CLOUD بيبقى عندك حساب رئيسي واحد، ده صاحب كل حاجة ومسؤول عن الفواتير. لكن مش منطقي إن كل فريقك يدخل بنفس الحساب الرئيسي، فبتعمل لكل واحد مستخدم IAM بصلاحيات محدودة على قد شغله.","وفيه كمان فكرة الوكالة: تسمح لجهة أو خدمة تانية تتصرف نيابة عنك بصلاحيات محددة، من غير ما تديها بيانات دخولك."],"terms":[{"en":"Account","pron":"أكاونت","meaning":"الحساب الرئيسي صاحب الموارد والمسؤول عن الدفع. صلاحياته كاملة، فمينفعش يتشارك.","example":"زي صاحب المحل: هو المسؤول عن الفلوس وكل حاجة."},{"en":"IAM User","pron":"آي إيه إم يوزر","meaning":"مستخدم بيتعمل جوه الحساب بصلاحيات محدودة ومحددة، عشان كل فرد في الفريق يشتغل على قد دوره بس.","example":"زي الكاشير في المحل: يقدر يبيع ويحاسب، لكن ميقدرش يبيع المحل نفسه."},{"en":"Agency","pron":"إيجِنسي","meaning":"وكالة: تفويض جهة أو خدمة تانية إنها تتصرف نيابة عنك بصلاحيات محددة ولفترة معينة."}],"question":{"id":"cs-l2-q3","q":"مدير مشروع عايز كل عضو في فريقه يدخل على HUAWEI CLOUD بصلاحيات على قد شغله بس، من غير ما يشاركوا الحساب الرئيسي. الحل الصح إيه؟","options":["يشاركوا كلهم نفس الحساب الرئيسي وكلمة السر","يعمل لكل واحد IAM user بصلاحيات محدودة","يعمل حساب رئيسي جديد لكل عضو","يديهم صلاحيات الفواتير بس"],"correct":1,"explain":"IAM users معمولين لكده بالظبط: كل فرد بصلاحيات محدودة على قد دوره، والحساب الرئيسي يفضل مع صاحبه."}},{"id":"cs-l2-s4","title":"Region و Availability Zone و Project","body":["مواردك على السحابة عايشة في أماكن حقيقية. الـ Region هي منطقة جغرافية كبيرة فيها مراكز بيانات هواوي، زي منطقة في دولة معينة. جوه كل Region فيه أكتر من Availability Zone، وكل واحدة مركز بيانات مستقل ببنية تحتية منفصلة.","الفكرة الذكية: لو وزعت شغلك على أكتر من AZ، لو واحدة وقعت التانية تكمل، فخدمتك متقعش. أما الـ Project فهو تقسيم تنظيمي جوه حسابك عشان تجمع موارد كل مشروع لوحده."],"diagram":"region","terms":[{"en":"Region","pron":"ريجن","meaning":"منطقة جغرافية فيها مراكز بيانات مقدم الخدمة. بتختار Region قريبة من عملائك عشان السرعة، أو حسب متطلبات قانونية."},{"en":"Availability Zone (AZ)","pron":"أفيلابيليتي زون","meaning":"منطقة توافر: مركز بيانات مستقل جوه الـ Region، ببنية تحتية منفصلة عن باقي المناطق.","example":"توزيع شغلك على AZs مختلفة زي ما تحط نسخ من ملفاتك في أكتر من مكان."},{"en":"Project","pron":"بروجكت","meaning":"تقسيم تنظيمي للموارد جوه الحساب، عشان تفصل موارد كل مشروع أو فريق عن التاني."}],"question":{"id":"cs-l2-q4","q":"شركة عايزة موقعها يفضل شغال حتى لو مركز بيانات كامل وقع. أفضل ترتيب لمواردها إيه؟","options":["تحط كل الموارد في AZ واحدة قوية","توزع الموارد على أكتر من AZ جوه نفس الـ Region","تحط كل الموارد في Project واحد","تستخدم حساب رئيسي واحد بس"],"correct":1,"explain":"كل AZ مستقلة ببنيتها التحتية، فتوزيع الموارد على أكتر من AZ بيحميك لو واحدة وقعت."}},{"id":"cs-l2-s5","title":"إزاي توصل لخدماتك وتديرها؟","body":["عندك أكتر من طريقة تدير بيها مواردك على HUAWEI CLOUD. أسهلهم لوحة التحكم على الويب اللي بتشتغل بالماوس. لكن لما الشغل يكبر ويتكرر، بتحتاج تدير برمجيًا: تكتب كود أو أوامر تعمل نفس اللي بتعمله بإيدك، بس تلقائيًا وبسرعة."],"bullets":["Management Console: لوحة تحكم على الويب، تدير بالماوس والضغطات","API: واجهة برمجية تخلي الكود بتاعك يكلم خدمات السحابة مباشرة","SDK: مكتبة جاهزة بلغتك البرمجية بتسهل استخدام الـ API","CLI: أداة سطر أوامر تدير بيها الموارد بأوامر مكتوبة"],"terms":[{"en":"Management Console","pron":"مانيدجمنت كونسول","meaning":"لوحة التحكم على الويب اللي بتدير منها مواردك بالضغط والاختيار، من غير كود."},{"en":"API","pron":"إيه بي آي","meaning":"واجهة برمجية: طريقة تخلي برنامجك يطلب خدمات من نظام تاني ويديرها بالكود."},{"en":"SDK","pron":"إس دي كيه","meaning":"حزمة أدوات ومكتبات جاهزة بلغات برمجة مختلفة، بتسهل عليك استخدام الـ API بدل ما تبني كل حاجة من الصفر."},{"en":"CLI","pron":"سي إل آي","meaning":"واجهة سطر الأوامر: تدير الموارد بأوامر نصية مكتوبة بدل الضغط في لوحة التحكم."}],"question":{"id":"cs-l2-q5","q":"فريق عايز ينشئ ويدير مئات السيرفرات تلقائيًا من الكود بتاعه بدل ما يعملها يدويًا واحد واحد. أنسب طريقة إيه؟","options":["Management Console بس","API أو SDK للإدارة البرمجية","مشاركة الحساب الرئيسي مع الفريق","تغيير الـ Region"],"correct":1,"explain":"الإدارة البرمجية عن طريق API أو SDK هي الحل للأتمتة على نطاق كبير، والـ Console مناسبة للإدارة اليدوية."}},{"id":"cs-l2-s6","title":"الدفع: على قد الاستخدام ولا اشتراك؟","body":["فيه طريقتين أساسيتين للدفع. الأولى: تدفع على قد ما تستخدم بالظبط، بالساعة أو بالاستهلاك، ودي مرنة ومناسبة للشغل المتغير أو التجربة. التانية: اشتراك لمدة محددة زي شهر أو سنة، بتدفع مقدمًا وبتاخد سعر أرخص.","القاعدة العملية: لو حملك ثابت ومتوقع لفترة طويلة، الاشتراك أوفر. لو حملك بيطلع وينزل أو لسه بتجرب، الدفع على قد الاستخدام أنسب."],"terms":[{"en":"Pay-as-you-go","pron":"باي آز يو جو","meaning":"الدفع على قد الاستخدام: بتتحاسب على اللي استهلكته فعليًا بس، من غير التزام بمدة.","example":"زي كارت الشحن: تدفع على قد ما تستهلك."},{"en":"Period Subscription","pron":"بيريود سبسكريشن","meaning":"اشتراك لمدة محددة (شهر أو سنة مثلًا) بسعر مخفض مقابل الالتزام بالمدة.","example":"زي اشتراك الجيم السنوي: أرخص من الدفع باليوم لو بتروح بانتظام."}],"question":{"id":"cs-l2-q6","q":"شركة عندها حمل ثابت ومتوقع على سيرفراتها طول السنة الجاية. أنسب طريقة دفع ليها غالبًا إيه؟","options":["Pay-as-you-go لأنه دايمًا الأرخص","Period subscription لأنه أرخص للحمل الثابت طويل المدى","الدفع بعد الاستخدام بسنة","مفيش فرق بين الطريقتين"],"correct":1,"explain":"الاشتراك لمدة محددة بيدي سعر أرخص مقابل الالتزام، فهو الأنسب للحمل الثابت المتوقع. Pay-as-you-go أنسب للمتغير والتجربة."}},{"id":"cs-l2-s7","title":"المسؤولية المشتركة: مين مسؤول عن إيه؟","body":["نقطة ناس كتير بتغلط فيها: لما تنقل للسحابة، مش كل المسؤولية بتروح لمقدم الخدمة. هواوي مسؤولة عن أمان المنصة نفسها: مراكز البيانات والأجهزة والبنية التحتية. لكن بياناتك وصلاحيات مستخدمينك وإعدادات خدماتك مسؤوليتك انت.","يعني لو اديت صلاحيات زيادة لحد وسرق بياناتك، دي مش غلطة هواوي. فهم التقسيمة دي أساسي لأي سؤال أمان في الامتحان.","وفي آخر المحاضرة أمثلة على حلول جاهزة لقطاعات زي التعليم والصحة والحكومة، دي أمثلة توضيحية مش للحفظ."],"diagram":"shared","terms":[{"en":"Shared Responsibility","pron":"شيرد ريسبونسيبيليتي","meaning":"المسؤولية المشتركة: مقدم الخدمة بيأمّن المنصة والبنية التحتية، وانت مسؤول عن بياناتك وصلاحياتك وإعداداتك."}],"question":{"id":"cs-l2-q7","q":"موظف ادى صلاحيات واسعة جدًا لحساب تجريبي، فحد استغله ووصل لبيانات الشركة. حسب نموذج المسؤولية المشتركة، دي مسؤولية مين؟","options":["هواوي، لأنها صاحبة المنصة","الشركة العميلة، لأن الصلاحيات والإعدادات مسؤوليتها","محدش، دي حاجة بره النموذج","المسؤولية متقسمة بالنص دايمًا"],"correct":1,"explain":"هواوي بتأمّن المنصة والبنية التحتية، لكن بياناتك وصلاحياتك وإعداداتك مسؤوليتك انت كعميل."}}],"summary":["HUAWEI CLOUD سحابة عامة: IaaS و PaaS وخدمات AI وبيانات، والدفع على قد الاستخدام","فئات الخدمات: compute، storage، network، database، security، EI/AI، IoT، big data، application، O&M","أسماء بتتكرر: ECS سيرفر، VPC شبكة، OBS تخزين، RDS قاعدة بيانات، IAM صلاحيات","Account صاحب كل حاجة والفواتير، IAM user صلاحيات محدودة، Agency تفويض لغيرك","Region منطقة جغرافية، جواها AZs مستقلة — وزع على أكتر من AZ للاعتمادية، Project تقسيم تنظيمي","طرق الإدارة: Console يدويًا، و API/SDK/CLI برمجيًا للأتمتة","Pay-as-you-go للمتغير والتجربة، period subscription أرخص للحمل الثابت","المسؤولية مشتركة: هواوي تأمّن المنصة، وانت مسؤول عن بياناتك وصلاحياتك وإعداداتك"]}]},{"id":"cs-ch2","title":"خدمة الحوسبة ECS و IMS و AS","titleEn":"02 Computing Service","lessons":[]},{"id":"cs-ch3","title":"خدمة الشبكة VPC و ELB","titleEn":"03 Network Service","lessons":[]},{"id":"cs-ch4","title":"خدمات التخزين EVS و VBS و OBS و SFS Turbo","titleEn":"04 Storage Service","lessons":[]},{"id":"cs-ch5","title":"قواعد البيانات RDS و DCS و GaussDB","titleEn":"05 Database Service","lessons":[]},{"id":"cs-ch6","title":"الأمان IAM و CES و CCE","titleEn":"06 Security Service","lessons":[]},{"id":"cs-ch7","title":"خدمات التطبيقات API Gateway و AOM و APM","titleEn":"07 Application Service","lessons":[]},{"id":"cs-ch8","title":"الإدارة والنشر","titleEn":"08 Management and Deployment","lessons":[]},{"id":"cs-ch9","title":"نظرة على الحلول","titleEn":"09 Solution Overview","lessons":[]}]},{"id":"cloud-computing","titleEn":"HCIA-Cloud Computing V5.5","title":"الحوسبة السحابية","note":"أساسيات الكمبيوتر والشبكات والافتراضية","chapters":[{"id":"cc-ch1","title":"أساسيات الحوسبة السحابية","titleEn":"Cloud Computing Basics","lessons":[]},{"id":"cc-ch2","title":"أساسيات السيرفرات","titleEn":"Server Basics","lessons":[]},{"id":"cc-ch3","title":"أساسيات التخزين","titleEn":"Storage Basics","lessons":[]},{"id":"cc-ch4","title":"أساسيات الشبكات","titleEn":"Network Basics","lessons":[]},{"id":"cc-ch5","title":"أساسيات أنظمة التشغيل","titleEn":"OS Basics","lessons":[]},{"id":"cc-ch6","title":"الافتراضية","titleEn":"Virtualization","lessons":[]},{"id":"cc-ch7","title":"FusionCompute","titleEn":"FusionCompute","lessons":[]},{"id":"cc-ch8","title":"FusionAccess","titleEn":"FusionAccess","lessons":[]},{"id":"cc-ch9","title":"اتجاهات السحابة","titleEn":"Cloud Trends","lessons":[]}]},{"id":"ai","titleEn":"HCIA-AI V4.0","title":"الذكاء الاصطناعي","note":"تقدمك على المنصة 7%","chapters":[{"id":"ai-ch1","title":"نظرة عامة على الذكاء الاصطناعي","titleEn":"AI Overview","lessons":[]},{"id":"ai-ch2","title":"التعلم الآلي","titleEn":"Machine Learning","lessons":[]},{"id":"ai-ch3","title":"التعلم العميق","titleEn":"Deep Learning","lessons":[]},{"id":"ai-ch4","title":"أطر العمل و MindSpore","titleEn":"Frameworks / MindSpore","lessons":[]},{"id":"ai-ch5","title":"Ascend","titleEn":"Ascend","lessons":[]},{"id":"ai-ch6","title":"ModelArts","titleEn":"ModelArts","lessons":[]},{"id":"ai-ch7","title":"تطبيقات الذكاء الاصطناعي","titleEn":"AI Applications","lessons":[]},{"id":"ai-ch8","title":"أمان وأخلاقيات الذكاء الاصطناعي","titleEn":"AI Security & Ethics","lessons":[]},{"id":"ai-ch9","title":"الذكاء الاصطناعي للصناعات","titleEn":"AI for Industries","lessons":[]}]}],"GLOSSARY_EXTRA":[{"en":"ELB","pron":"إي إل بي","meaning":"Elastic Load Balance: خدمة بتوزع طلبات الزوار على أكتر من سيرفر، فمفيش سيرفر يشيل الحمل كله لوحده.","example":"زي موظف استقبال بيوزع العملاء على الشبابيك الفاضية."},{"en":"IMS","pron":"آي إم إس","meaning":"Image Management Service: إدارة صور أنظمة التشغيل الجاهزة اللي بتنشئ منها سيرفرات جديدة بسرعة."},{"en":"AS","pron":"إيه إس","meaning":"Auto Scaling: زيادة أو تقليل عدد السيرفرات تلقائيًا حسب الحمل، تكبر وقت الزحمة وتصغر وقت الهدوء."},{"en":"EVS","pron":"إي في إس","meaning":"Elastic Volume Service: أقراص تخزين افتراضية بتتوصل بالسيرفرات، زي الهارد ديسك بتاع السيرفر."},{"en":"RDS","pron":"آر دي إس","meaning":"Relational Database Service: قواعد بيانات جاهزة ومدارة من هواوي، من غير ما تدير السيرفر اللي شايلها."},{"en":"CCE","pron":"سي سي إي","meaning":"Cloud Container Engine: خدمة تشغيل وإدارة الحاويات (Containers) على السحابة."},{"en":"Container","pron":"كونتينر","meaning":"حاوية: طريقة لتغليف التطبيق مع كل احتياجاته في وحدة واحدة خفيفة تشتغل في أي مكان بنفس الشكل."}]};
+
+var COURSES = DATA.COURSES, GLOSSARY_EXTRA = DATA.GLOSSARY_EXTRA;
+var COURSE_ICONS = ["☁","▦","✦"];
+var COURSE_BG = ["var(--red-bg)","var(--blue-bg)","var(--green-bg)"];
+var COURSE_FG = ["var(--accent)","var(--blue)","var(--teal)"];
+var LETTERS = ["أ","ب","ج","د"];
+
+function allLessons(){var o=[];COURSES.forEach(function(c){c.chapters.forEach(function(ch){ch.lessons.forEach(function(l){o.push({course:c,chapter:ch,lesson:l})})})});return o}
+function allQuestions(){var o=[];allLessons().forEach(function(x){x.lesson.steps.forEach(function(s){o.push({lesson:x.lesson,question:s.question})})});return o}
+function glossaryTerms(){var m={},o=[];allLessons().forEach(function(x){x.lesson.steps.forEach(function(s){(s.terms||[]).forEach(function(t){if(!m[t.en]){m[t.en]=1;o.push(t)}})})});GLOSSARY_EXTRA.forEach(function(t){if(!m[t.en]){m[t.en]=1;o.push(t)}});return o.sort(function(a,b){return a.en.localeCompare(b.en)})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ===== التقدم بيتحفظ على الجهاز نفسه ===== */
+var LS_KEY = "huawei-cloud-study-v1";
+var EMPTY = {position:null,doneSteps:[],answers:{},wrongIds:[],bestScore:null,lastScore:null,testsTaken:0};
+var state;
+try{ state = Object.assign({}, EMPTY, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }
+catch(e){ state = Object.assign({}, EMPTY); }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+var view = {kind:"home"};
+var openCourse = "cloud-service", openChapter = "cs-ch1";
+var app = document.getElementById("app");
+
+function go(v){ view = v; render(); if(!(v.kind==="lesson" && v.resume)) window.scrollTo(0,0); }
+function render(){
+  if(view.kind==="home") app.innerHTML = homeHTML();
+  else if(view.kind==="lesson") app.innerHTML = lessonHTML(view.lessonId);
+  else if(view.kind==="glossary"){ app.innerHTML = glossaryHTML(); bindGlossary(); }
+  else if(view.kind==="flash") app.innerHTML = flashHTML();
+  else if(view.kind==="test") app.innerHTML = testHTML();
+  else if(view.kind==="mistakes") app.innerHTML = mistakesHTML();
+  if(view.kind==="lesson" && view.resume && state.position){
+    var el = document.getElementById("step-"+state.position.stepId);
+    if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },60);
+  }
+}
+function backBar(title, sub){
+  return '<div class="backbar"><div style="display:flex;align-items:center;gap:.5rem">'
+    + '<button class="backbtn" aria-label="رجوع للرئيسية" onclick="go({kind:\'home\'})"><span class="chev back"></span></button>'
+    + '<div style="min-width:0"><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(title)+'</h1>'
+    + (sub ? '<p class="en muted" dir="ltr" style="margin:0;text-align:left;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sub)+'</p>' : '')
+    + '</div></div></div>';
+}
+function progressBar(pct, color, label){
+  return '<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem">'
+    + '<div class="bar"><i style="width:'+pct+'%;background:'+color+'"></i></div>'
+    + '<span class="small muted" style="font-weight:600">'+esc(label)+'</span></div>';
+}
+/* ===== الرئيسية ===== */
+function homeHTML(){
+  var lessons = allLessons(), qs = allQuestions();
+  var doneLessons = lessons.filter(function(x){return x.lesson.steps.every(function(s){return state.doneSteps.indexOf(s.id)>=0})}).length;
+  var correct = Object.keys(state.answers).filter(function(qid){
+    var f = qs.filter(function(x){return x.question.id===qid})[0];
+    return f && f.question.correct === state.answers[qid];
+  }).length;
+  var pos = state.position ? lessons.filter(function(x){return x.lesson.id===state.position.lessonId})[0] : null;
+  var posIdx = pos ? pos.lesson.steps.findIndex(function(s){return s.id===state.position.stepId}) : -1;
+
+  var h = '<div style="padding-top:max(.75rem,env(safe-area-inset-top,0px))">'
+    + '<p class="small muted" style="margin:0">المرحلة الأساسية · مسار Cloud</p>'
+    + '<h1 style="font-size:1.25rem;margin-top:.125rem">ذاكر خطوة بخطوة بالعربي</h1>'
+    + '<p class="small muted" style="margin:.25rem 0 0">المصطلحات بالإنجليزي زي الامتحان، والشرح بالعربي البسيط.</p></div>';
+
+  if(pos){
+    h += '<button onclick="go({kind:\'lesson\',lessonId:\''+pos.lesson.id+'\',resume:true})" '
+      + 'style="display:flex;width:100%;align-items:center;gap:.75rem;margin-top:1rem;background:var(--navy);color:#fff;border-radius:1rem;padding:1rem;text-align:right">'
+      + '<span class="iconbox" style="background:var(--accent);color:#fff;font-size:1.1rem">▶</span>'
+      + '<span style="flex:1;min-width:0"><span class="small" style="display:block;opacity:.8">كمّل من حيث وقفت</span>'
+      + '<span style="display:block;font-weight:700">'+esc(pos.lesson.title)+'</span>'
+      + '<span class="small" style="display:block;opacity:.8">خطوة '+(posIdx+1)+' من '+pos.lesson.steps.length+' · <span class="en" dir="ltr">'+esc(pos.course.titleEn)+'</span></span></span></button>';
+  }
+
+  function stat(label, value){
+    return '<div class="card" style="padding:.625rem .25rem;text-align:center">'
+      + '<div style="font-size:1rem;font-weight:700;line-height:1.3">'+esc(value)+'</div>'
+      + '<div class="tiny muted">'+esc(label)+'</div></div>';
+  }
+  h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.75rem">'
+    + stat("دروس خلصت", doneLessons+"/"+lessons.length)
+    + stat("إجابات صح", String(correct))
+    + stat("غلطات", String(state.wrongIds.length))
+    + stat("أفضل اختبار", state.bestScore===null ? "—" : state.bestScore+"%")
+    + '</div>';
+
+  function mode(kind, icon, bg, fg, title, sub){
+    return '<button class="card" onclick="go({kind:\''+kind+'\'})" style="display:flex;align-items:center;gap:.625rem;padding:.75rem;text-align:right">'
+      + '<span class="iconbox" style="background:'+bg+';color:'+fg+'">'+icon+'</span>'
+      + '<span style="min-width:0"><span style="display:block;font-size:.875rem;font-weight:700">'+title+'</span>'
+      + '<span class="tiny muted" style="display:block;line-height:1.5">'+sub+'</span></span></button>';
+  }
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem">'
+    + mode("flash","▤","var(--green-bg)","var(--teal)","وضع الحفظ","بطاقات مصطلحات")
+    + mode("test","✓","var(--blue-bg)","var(--blue)","اختبار شامل", qs.length+" سؤال مخلوط")
+    + mode("mistakes","✕","var(--red-bg)","var(--accent)","غلطاتي بس",
+        state.wrongIds.length ? state.wrongIds.length+" سؤال محتاج مراجعة" : "مفيش غلطات لسه")
+    + mode("glossary","☰","var(--amber-bg)","var(--amber)","قاموس المصطلحات", glossaryTerms().length+" مصطلح بالنطق والمعنى")
+    + '</div>';
+
+  h += '<h2 class="small muted" style="margin:1.25rem 0 .5rem">الكورسات الثلاثة</h2><div style="display:grid;gap:.5rem">';
+  COURSES.forEach(function(course, ci){
+    var courseLessons = [];
+    course.chapters.forEach(function(c){ courseLessons = courseLessons.concat(c.lessons); });
+    var courseDone = courseLessons.filter(function(l){return l.steps.every(function(s){return state.doneSteps.indexOf(s.id)>=0})}).length;
+    var open = openCourse === course.id;
+    h += '<section class="card" style="overflow:hidden">'
+      + '<button class="rowbtn" aria-expanded="'+open+'" onclick="toggleCourse(\''+course.id+'\')">'
+      + '<span class="iconbox" style="background:'+COURSE_BG[ci]+';color:'+COURSE_FG[ci]+'">'+COURSE_ICONS[ci]+'</span>'
+      + '<span style="flex:1;min-width:0"><span class="en" dir="ltr" style="display:block;text-align:left;font-size:.875rem;font-weight:700;line-height:1.4">'+esc(course.titleEn)+'</span>'
+      + '<span class="small muted" style="display:block;line-height:1.4">'+esc(course.title)+' · '+esc(course.note)+'</span></span>'
+      + '<span class="small muted" style="flex-shrink:0">'+(courseLessons.length===0 ? "قريبًا" : courseDone+"/"+courseLessons.length+" درس")+'</span>'
+      + '<span class="chev'+(open?" open":"")+'"></span></button>';
+    if(open){
+      h += '<div style="border-top:1px solid var(--border)">';
+      course.chapters.forEach(function(chapter){
+        var chOpen = openChapter === chapter.id, avail = chapter.lessons.length > 0;
+        h += '<div style="border-bottom:1px solid var(--border)">'
+          + '<button class="rowbtn" style="padding:.625rem .75rem" aria-expanded="'+chOpen+'" onclick="toggleChapter(\''+chapter.id+'\')">'
+          + '<span style="flex:1;min-width:0"><span style="display:block;font-size:.875rem;font-weight:600;line-height:1.4">'+esc(chapter.title)+'</span>'
+          + '<span class="en tiny muted" dir="ltr" style="display:block;text-align:left">'+esc(chapter.titleEn)+'</span></span>'
+          + (avail ? "" : '<span class="tiny muted" style="background:var(--surface-alt);border-radius:99px;padding:.125rem .5rem;flex-shrink:0">قريبًا</span>')
+          + '<span class="chev'+(chOpen?" open":"")+'"></span></button>';
+        if(chOpen){
+          h += '<div style="padding:0 .75rem .75rem">';
+          if(avail){
+            chapter.lessons.forEach(function(lesson){
+              var done = lesson.steps.filter(function(s){return state.doneSteps.indexOf(s.id)>=0}).length;
+              var complete = done === lesson.steps.length;
+              h += '<button onclick="go({kind:\'lesson\',lessonId:\''+lesson.id+'\',resume:false})" '
+                + 'style="display:flex;width:100%;align-items:center;gap:.625rem;background:var(--surface-alt);border-radius:.75rem;padding:.625rem .75rem;text-align:right;margin-top:.375rem">'
+                + '<span style="width:1.75rem;height:1.75rem;border-radius:.5rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;'
+                + (complete ? "background:var(--teal);color:#fff" : "background:var(--surface);color:var(--dim)")+'">'+(complete?"✓":"▸")+'</span>'
+                + '<span style="flex:1;min-width:0"><span style="display:block;font-size:.875rem;font-weight:600">'+esc(lesson.title)+'</span>'
+                + '<span class="tiny muted" style="display:block">'+lesson.steps.length+' خطوات · سؤال بعد كل فكرة</span></span>'
+                + '<span class="small muted" style="font-weight:600">'+done+'/'+lesson.steps.length+'</span></button>';
+            });
+          } else {
+            h += '<p class="small muted" style="background:var(--surface-alt);border-radius:.75rem;padding:.625rem .75rem;margin:0;line-height:1.7">'
+              + 'دروس الفصل ده بتتجهز من محاضرات المنصة، وهتتضاف هنا بنفس الشكل: شرح خطوة بخطوة وأسئلة وقاموس وملخص امتحان.</p>';
+          }
+          h += '</div>';
+        }
+        h += '</div>';
+      });
+      h += '</div>';
+    }
+    h += '</section>';
+  });
+  return h + '</div>';
+}
+function toggleCourse(id){ openCourse = openCourse===id ? null : id; render(); }
+function toggleChapter(id){ openChapter = openChapter===id ? null : id; render(); }
+/* ===== الدرس ===== */
+function termHTML(t){
+  return '<div class="term"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem">'
+    + '<span class="en" dir="ltr" style="font-size:.875rem;font-weight:700">'+esc(t.en)+'</span>'
+    + '<span class="small muted">('+esc(t.pron)+')</span></div>'
+    + '<p style="margin:.125rem 0 0;font-size:.875rem;line-height:1.7">'+esc(t.meaning)+'</p>'
+    + (t.example ? '<p class="small muted" style="margin:.125rem 0 0;line-height:1.6">مثال: '+esc(t.example)+'</p>' : '')
+    + '</div>';
+}
+function diagramHTML(kind){
+  var cap = function(t){ return '<p class="tiny muted" dir="rtl" style="text-align:center;margin:.5rem 0 0">'+t+'</p>'; };
+  if(kind==="vm" || kind==="region"){
+    var isVm = kind==="vm";
+    var cells = isVm ? ["VM 1","VM 2","VM 3"] : ["AZ 1","AZ 2","AZ 3"];
+    var bg = isVm ? "var(--blue-bg)" : "var(--green-bg)", fg = isVm ? "var(--blue)" : "var(--teal)";
+    return '<div class="dbox" dir="ltr" style="margin-top:.75rem">'
+      + '<p class="en tiny muted" style="text-align:center;font-weight:700;margin:0 0 .5rem">'
+      + (isVm ? "Physical Server (جهاز حقيقي واحد)" : "Region (منطقة جغرافية واحدة)")+'</p>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem">'
+      + cells.map(function(v){return '<div class="dcell en" style="background:'+bg+';color:'+fg+'">'+v+'</div>'}).join("")
+      + '</div>' + cap(isVm ? "كل VM معزولة عن التانية كأنها كمبيوتر مستقل"
+                            : "كل AZ مركز بيانات مستقل. وزّع شغلك عليهم عشان لو واحدة وقعت التانية تكمل.")
+      + '</div>';
+  }
+  if(kind==="serviceModels"){
+    var cols = [
+      {name:"IaaS", you:["Apps","OS"], prov:["VM","Storage","Network"]},
+      {name:"PaaS", you:["Apps"], prov:["OS","VM","Storage","Network"]},
+      {name:"SaaS", you:[], prov:["Apps","OS","VM","Storage","Network"]}
+    ];
+    return '<div dir="ltr" style="margin-top:.75rem"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem">'
+      + cols.map(function(c){
+          return '<div><p class="en" style="text-align:center;font-weight:700;margin:0 0 .375rem">'+c.name+'</p>'
+            + c.you.map(function(l){return '<div class="dcell en" style="background:var(--amber-bg);color:var(--amber);margin-bottom:.25rem">'+l+'</div>'}).join("")
+            + c.prov.map(function(l){return '<div class="dcell en" style="background:var(--teal-bg);color:var(--teal);margin-bottom:.25rem">'+l+'</div>'}).join("")
+            + '</div>';
+        }).join("")
+      + '</div>' + cap("الأصفر مسؤوليتك، والأخضر مسؤولية مقدم الخدمة. كل ما تطلع من IaaS لـ SaaS شغلك بيقل.") + '</div>';
+  }
+  if(kind==="deployment"){
+    var items = [["Public","لأي حد"],["Private","لجهة واحدة"],["Hybrid","خاص + عام"],["Community","جهات متشابهة"]];
+    return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.375rem;margin-top:.75rem">'
+      + items.map(function(it){
+          return '<div style="background:var(--surface-alt);border-radius:.5rem;padding:.5rem .25rem;text-align:center">'
+            + '<p class="en" dir="ltr" style="margin:0;font-size:.75rem;font-weight:700">'+it[0]+'</p>'
+            + '<p class="tiny muted" style="margin:0">'+it[1]+'</p></div>';
+        }).join("") + '</div>';
+  }
+  if(kind==="categories"){
+    var cats = ["Compute","Storage","Network","Database","Security","EI / AI","IoT","Big Data","Application","O&M"];
+    return '<div dir="ltr" style="display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.75rem">'
+      + cats.map(function(c){return '<span class="chip en">'+c+'</span>'}).join("") + '</div>';
+  }
+  if(kind==="shared"){
+    function side(title, bg, fg, items){
+      return '<div style="background:'+bg+';border-radius:.75rem;padding:.625rem">'
+        + '<p class="small" style="margin:0;font-weight:700;color:'+fg+'">'+title+'</p>'
+        + '<ul style="margin:.25rem 0 0;padding:0;list-style:none">'
+        + items.map(function(i){return '<li class="small" style="line-height:1.7">'+i+'</li>'}).join("")
+        + '</ul></div>';
+    }
+    return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.375rem;margin-top:.75rem">'
+      + side("هواوي مسؤولة عن","var(--teal-bg)","var(--teal)",["مراكز البيانات والأجهزة","البنية التحتية والمنصة","أمان الخدمة نفسها"])
+      + side("انت مسؤول عن","var(--amber-bg)","var(--amber)",["بياناتك وحمايتها","صلاحيات مستخدمينك","إعدادات خدماتك"])
+      + '</div>';
+  }
+  return "";
+}
+function questionHTML(q, selected, handler, retryHandler){
+  var answered = selected !== undefined, correct = answered && selected === q.correct;
+  var h = '<div style="margin-top:1rem;border-top:1px dashed var(--border);padding-top:.75rem">'
+    + '<p class="small" style="margin:0;font-weight:700;color:var(--accent)">اتأكد إنك فهمت</p>'
+    + '<p style="margin:.25rem 0 0;font-size:.875rem;font-weight:600;line-height:1.8">'+esc(q.q)+'</p>'
+    + '<div style="display:grid;gap:.375rem;margin-top:.5rem">';
+  q.options.forEach(function(opt, i){
+    var cls = "opt";
+    if(answered && i===q.correct) cls += " right";
+    else if(answered && i===selected) cls += " wrong";
+    var mark = LETTERS[i];
+    if(answered && i===q.correct) mark = '<span style="color:var(--teal)">✓</span>';
+    else if(answered && i===selected) mark = '<span style="color:var(--accent)">✕</span>';
+    h += '<button class="'+cls+'" '+(answered?"disabled":"")+' onclick="'+handler+i+')">'
+      + '<span class="letter">'+mark+'</span><span style="flex:1">'+esc(opt)+'</span></button>';
+  });
+  h += '</div>';
+  if(answered){
+    h += '<div style="margin-top:.625rem;border-radius:.75rem;padding:.625rem .75rem;font-size:.875rem;line-height:1.7;background:'
+      + (correct ? "var(--teal-bg)" : "var(--red-bg)")+'">'
+      + '<p style="margin:0;font-weight:700">'+(correct ? "صح، أحسنت" : "مش دي الإجابة الصح")+'</p>'
+      + '<p style="margin:.125rem 0 0">'+esc(q.explain)+'</p>'
+      + (!correct ? '<p class="small muted" style="margin:.25rem 0 0">السؤال اتسجل في «غلطاتي بس» عشان تراجعه بعدين.</p>' : '')
+      + '<button onclick="'+retryHandler+'" style="margin-top:.5rem;background:var(--surface);border-radius:.5rem;padding:.375rem .75rem;font-size:.75rem;font-weight:700">↺ حاول تاني</button>'
+      + '</div>';
+  }
+  return h + '</div>';
+}
+function lessonHTML(lessonId){
+  var found = allLessons().filter(function(x){return x.lesson.id===lessonId})[0];
+  if(!found) return '<p style="text-align:center;padding:2.5rem 0" class="small">الدرس ده مش موجود.</p>';
+  var lesson = found.lesson;
+  if(!state.position || state.position.lessonId !== lessonId){
+    var first = lesson.steps.filter(function(s){return state.doneSteps.indexOf(s.id)<0})[0] || lesson.steps[0];
+    state.position = {lessonId:lessonId, stepId:first.id}; save();
+  }
+  var done = lesson.steps.filter(function(s){return state.doneSteps.indexOf(s.id)>=0}).length;
+  var lessons = allLessons(), myIdx = lessons.findIndex(function(x){return x.lesson.id===lessonId});
+  var nextLesson = lessons[myIdx+1] ? lessons[myIdx+1].lesson : null;
+
+  var h = backBar(lesson.title, found.course.titleEn+" · "+found.chapter.titleEn)
+    + progressBar(Math.round(done/lesson.steps.length*100), "var(--teal)", done+"/"+lesson.steps.length+" خطوات")
+    + '<div style="display:grid;gap:.75rem">';
+  lesson.steps.forEach(function(step, i){
+    var isDone = state.doneSteps.indexOf(step.id) >= 0;
+    h += '<article id="step-'+step.id+'" class="card" style="padding:1rem;scroll-margin-top:5.5rem">'
+      + '<div style="display:flex;align-items:flex-start;gap:.625rem">'
+      + '<span style="width:1.75rem;height:1.75rem;border-radius:.5rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.875rem;font-weight:700;'
+      + (isDone ? "background:var(--teal);color:#fff" : "background:var(--surface-alt);color:var(--dim)")+'">'+(isDone?"✓":(i+1))+'</span>'
+      + '<h2 style="margin:0;padding-top:.125rem;font-size:.9375rem;line-height:1.5">'+esc(step.title)+'</h2></div>';
+    step.body.forEach(function(p){ h += '<p style="margin:.625rem 0 0;font-size:.875rem;line-height:1.85">'+esc(p)+'</p>'; });
+    if(step.bullets && step.bullets.length)
+      h += '<ul class="tight">'+step.bullets.map(function(b){return '<li><span>'+esc(b)+'</span></li>'}).join("")+'</ul>';
+    if(step.diagram) h += diagramHTML(step.diagram);
+    if(step.terms && step.terms.length)
+      h += '<div style="display:grid;gap:.375rem;margin-top:.75rem">'+step.terms.map(termHTML).join("")+'</div>';
+    if(step.example)
+      h += '<div style="margin-top:.75rem;background:var(--teal-bg);border-radius:.75rem;padding:.625rem .75rem;font-size:.875rem;line-height:1.7"><strong>قرّبها كده:</strong> '+esc(step.example)+'</div>';
+    if(step.warning)
+      h += '<div style="margin-top:.75rem;background:var(--amber-bg);border-radius:.75rem;padding:.625rem .75rem;font-size:.875rem;line-height:1.7"><strong>خد بالك:</strong> '+esc(step.warning)+'</div>';
+    h += questionHTML(step.question, state.answers[step.question.id],
+      "answerStep('"+lesson.id+"','"+step.id+"',", "retryStep('"+step.question.id+"')");
+    h += '</article>';
+  });
+  h += '<section style="background:var(--navy);color:#fff;border-radius:1rem;padding:1rem">'
+    + '<h2 style="margin:0;font-size:.9375rem">★ أهم نقط الامتحان في الدرس ده</h2>'
+    + '<ul class="tight">'+lesson.summary.map(function(s){
+        return '<li><span>'+esc(s)+'</span></li>';
+      }).join("")+'</ul>'
+    + (nextLesson
+        ? '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="go({kind:\'lesson\',lessonId:\''+nextLesson.id+'\',resume:false})">الدرس اللي بعده: '+esc(nextLesson.title)+'</button>'
+        : '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="go({kind:\'test\'})">خلصت الدروس المتاحة، جرّب الاختبار الشامل</button>')
+    + '</section></div>';
+  return h;
+}
+function answerStep(lessonId, stepId, sel){
+  var y = window.scrollY;
+  var found = allLessons().filter(function(x){return x.lesson.id===lessonId})[0];
+  var lesson = found.lesson, idx = lesson.steps.findIndex(function(s){return s.id===stepId});
+  var step = lesson.steps[idx], correct = sel === step.question.correct;
+  state.answers[step.question.id] = sel;
+  if(state.doneSteps.indexOf(step.id)<0) state.doneSteps.push(step.id);
+  if(correct) state.wrongIds = state.wrongIds.filter(function(id){return id!==step.question.id});
+  else if(state.wrongIds.indexOf(step.question.id)<0) state.wrongIds.push(step.question.id);
+  var next = lesson.steps[idx+1] || step;
+  state.position = {lessonId:lessonId, stepId:next.id};
+  save(); render(); window.scrollTo(0,y);
+}
+function retryStep(qid){
+  var y = window.scrollY;
+  delete state.answers[qid]; save(); render(); window.scrollTo(0,y);
+}
+/* ===== القاموس ===== */
+function glossaryHTML(){
+  return backBar("قاموس المصطلحات","Glossary")
+    + '<label class="card" style="display:flex;align-items:center;gap:.5rem;padding:.625rem .75rem">'
+    + '<span class="muted" aria-hidden="true">⌕</span>'
+    + '<input id="gloss-q" aria-label="ابحث عن مصطلح" placeholder="ابحث بالإنجليزي أو العربي…" '
+    + 'style="width:100%;background:transparent;border:0;outline:none;color:var(--text);font-size:.875rem;min-height:2rem"></label>'
+    + '<p id="gloss-count" class="small muted" style="margin:.5rem 0"></p>'
+    + '<div id="gloss-list" style="display:grid;gap:.375rem"></div>';
+}
+function bindGlossary(){
+  var input = document.getElementById("gloss-q");
+  function draw(){
+    var needle = input.value.trim().toLowerCase();
+    var terms = glossaryTerms().filter(function(t){
+      return !needle || t.en.toLowerCase().indexOf(needle)>=0
+        || t.meaning.indexOf(needle)>=0 || t.pron.indexOf(needle)>=0;
+    });
+    document.getElementById("gloss-count").textContent = terms.length + " مصطلح";
+    document.getElementById("gloss-list").innerHTML = terms.length
+      ? terms.map(function(t){ return '<div class="card">'+termHTML(t).replace('class="term"','style="padding:.625rem .75rem"')+'</div>'; }).join("")
+      : '<p class="small muted" style="text-align:center;padding:2rem 0">مفيش مصطلح مطابق لبحثك.</p>';
+  }
+  input.addEventListener("input", draw);
+  draw();
+}
+
+/* ===== وضع الحفظ: بطاقات ===== */
+var flash = null;
+function flashHTML(){
+  if(!flash) flash = {deck:shuffle(glossaryTerms()), idx:0, flipped:false, known:0};
+  var h = backBar("وضع الحفظ","Flashcards"), term = flash.deck[flash.idx];
+  if(!term){
+    return h + '<div class="card" style="padding:1.5rem;text-align:center">'
+      + '<p style="font-size:1.75rem;margin:0;color:var(--teal)">✓</p>'
+      + '<p style="font-weight:700;margin:.5rem 0 0">خلصت البطاقات كلها</p>'
+      + '<p class="small muted" style="margin:.25rem 0 0">عرفت '+flash.known+' من '+flash.deck.length+' مصطلح.</p>'
+      + '<button class="btn btn-accent" style="margin-top:1rem" onclick="flashRestart()">اخلط وابدأ من جديد</button></div>';
+  }
+  h += progressBar(Math.round(flash.idx/flash.deck.length*100), "var(--teal)", (flash.idx+1)+"/"+flash.deck.length)
+    + '<button class="card" aria-label="'+(flash.flipped?"إخفاء المعنى":"إظهار المعنى")+'" onclick="flashFlip()" '
+    + 'style="display:flex;width:100%;min-height:14rem;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center">'
+    + '<span class="en" dir="ltr" style="font-size:1.5rem;font-weight:700">'+esc(term.en)+'</span>'
+    + '<span class="small muted" style="margin-top:.25rem">('+esc(term.pron)+')</span>';
+  if(flash.flipped){
+    h += '<span style="margin-top:1rem;font-size:1rem;line-height:1.9">'+esc(term.meaning)+'</span>'
+      + (term.example ? '<span class="small muted" style="margin-top:.5rem;line-height:1.7">مثال: '+esc(term.example)+'</span>' : '');
+  } else {
+    h += '<span class="small" style="margin-top:1.5rem;font-weight:600;color:var(--accent)">فكّر في معناه، وبعدين دوس عشان تشوفه</span>';
+  }
+  h += '</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem">'
+    + '<button class="btn card" onclick="flashNext(false)">لسه بحفظها</button>'
+    + '<button class="btn" style="background:var(--teal);color:#fff" onclick="flashNext(true)">عرفتها</button></div>';
+  return h;
+}
+function flashFlip(){ flash.flipped = !flash.flipped; render(); }
+function flashNext(known){ if(known) flash.known++; flash.flipped=false; flash.idx++; render(); }
+function flashRestart(){ flash = {deck:shuffle(glossaryTerms()), idx:0, flipped:false, known:0}; render(); }
+
+/* ===== الاختبار الشامل ===== */
+var test = null;
+function testHTML(){
+  if(!test) test = {questions:shuffle(allQuestions().map(function(x){return x.question})), idx:0, picked:{}, finished:false};
+  var qs = test.questions;
+  var score = qs.filter(function(q){return test.picked[q.id]===q.correct}).length;
+  var percent = qs.length ? Math.round(score/qs.length*100) : 0;
+  if(test.finished){
+    var h = backBar("نتيجة الاختبار","Test result")
+      + '<div class="card" style="padding:1.5rem;text-align:center">'
+      + '<p style="font-size:2.25rem;font-weight:700;margin:0">'+percent+'%</p>'
+      + '<p class="small muted" style="margin:.25rem 0 0">جاوبت صح على '+score+' من '+qs.length+' سؤال'
+      + (state.bestScore!==null ? ' · أفضل نتيجة ليك '+Math.max(state.bestScore,percent)+'%' : '')+'</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem">'
+      + '<button class="btn btn-accent" onclick="testRestart()">اختبار جديد</button>'
+      + '<button class="btn btn-soft" onclick="go({kind:\'mistakes\'})">راجع غلطاتي</button></div></div>'
+      + '<h2 class="small muted" style="margin:1.25rem 0 .5rem">مراجعة الإجابات</h2>'
+      + '<div style="display:grid;gap:.5rem">';
+    qs.forEach(function(q){
+      var sel = test.picked[q.id], ok = sel === q.correct;
+      h += '<div class="card" style="padding:1rem">'
+        + '<p style="margin:0;font-size:.875rem;font-weight:600;line-height:1.8">'
+        + '<span style="color:'+(ok?"var(--teal)":"var(--accent)")+'">'+(ok?"✓":"✕")+'</span> '+esc(q.q)+'</p>'
+        + (!ok && sel!==undefined ? '<p class="small" style="margin:.375rem 0 0;color:var(--accent)">إجابتك: '+esc(q.options[sel])+'</p>' : '')
+        + '<p class="small" style="margin:.25rem 0 0;font-weight:600;color:var(--teal)">الصح: '+esc(q.options[q.correct])+'</p>'
+        + '<p class="small muted" style="margin:.25rem 0 0;line-height:1.7">'+esc(q.explain)+'</p></div>';
+    });
+    return h + '</div>';
+  }
+  var q = qs[test.idx], sel = test.picked[q.id], isLast = test.idx === qs.length-1;
+  var h = backBar("اختبار شامل","All questions, shuffled")
+    + progressBar(Math.round((test.idx+1)/qs.length*100), "var(--accent)", "سؤال "+(test.idx+1)+" من "+qs.length)
+    + '<div class="card" style="padding:1rem">'
+    + '<p style="margin:0;font-size:.9375rem;font-weight:600;line-height:1.9">'+esc(q.q)+'</p>'
+    + '<div style="display:grid;gap:.375rem;margin-top:.75rem">';
+  q.options.forEach(function(opt, i){
+    h += '<button class="opt'+(sel===i?" picked":"")+'" aria-pressed="'+(sel===i)+'" onclick="testPick('+i+')">'
+      + '<span class="letter">'+LETTERS[i]+'</span><span style="flex:1">'+esc(opt)+'</span></button>';
+  });
+  h += '</div><div style="display:flex;gap:.5rem;margin-top:1rem">'
+    + '<button class="btn btn-soft" '+(test.idx===0?"disabled":"")+' onclick="testMove(-1)">اللي قبله</button>'
+    + (isLast
+        ? '<button class="btn btn-accent" style="flex:1" '+(sel===undefined?"disabled":"")+' onclick="testFinish()">سلّم الاختبار</button>'
+        : '<button class="btn btn-navy" style="flex:1" '+(sel===undefined?"disabled":"")+' onclick="testMove(1)">اللي بعده</button>')
+    + '</div>'
+    + (sel===undefined ? '<p class="small muted" style="text-align:center;margin:.5rem 0 0">اختر إجابة عشان تكمل</p>' : '')
+    + '</div>';
+  return h;
+}
+function testPick(i){ test.picked[test.questions[test.idx].id] = i; render(); }
+function testMove(d){ test.idx += d; render(); }
+function testFinish(){
+  var qs = test.questions;
+  var score = qs.filter(function(q){return test.picked[q.id]===q.correct}).length;
+  var percent = qs.length ? Math.round(score/qs.length*100) : 0;
+  var wrong = {};
+  state.wrongIds.forEach(function(id){ wrong[id]=1; });
+  qs.forEach(function(q){ if(test.picked[q.id]===q.correct) delete wrong[q.id]; else wrong[q.id]=1; });
+  state.wrongIds = Object.keys(wrong);
+  state.lastScore = percent;
+  state.bestScore = Math.max(state.bestScore||0, percent);
+  state.testsTaken = (state.testsTaken||0) + 1;
+  save(); test.finished = true; render(); window.scrollTo(0,0);
+}
+function testRestart(){
+  test = {questions:shuffle(allQuestions().map(function(x){return x.question})), idx:0, picked:{}, finished:false};
+  render(); window.scrollTo(0,0);
+}
+
+/* ===== غلطاتي بس ===== */
+var mistakeLocal = {};
+function mistakesHTML(){
+  var wrong = allQuestions().filter(function(x){return state.wrongIds.indexOf(x.question.id)>=0});
+  var h = backBar("غلطاتي بس","Wrong answers only");
+  if(!wrong.length){
+    return h + '<div class="card" style="padding:1.5rem;text-align:center">'
+      + '<p style="font-size:1.75rem;margin:0;color:var(--teal)">✓</p>'
+      + '<p style="font-weight:700;margin:.5rem 0 0">مفيش غلطات دلوقتي</p>'
+      + '<p class="small muted" style="margin:.25rem 0 0;line-height:1.7">أي سؤال تغلط فيه في الدروس أو الاختبار هيظهر هنا، ولو جاوبته صح بيختفي من القائمة.</p>'
+      + '<button class="btn btn-accent" style="margin-top:1rem" onclick="go({kind:\'test\'})">جرّب الاختبار الشامل</button></div>';
+  }
+  h += '<p class="small muted" style="margin:0 0 .5rem">'+wrong.length+' سؤال غلطت فيه. جاوب صح والسؤال هيتشال من هنا.</p>'
+    + '<div style="display:grid;gap:.5rem">';
+  wrong.forEach(function(x){
+    h += '<div class="card" style="padding:1rem">'
+      + '<p class="tiny muted" style="margin:0;font-weight:700">من درس: '+esc(x.lesson.title)+'</p>'
+      + questionHTML(x.question, mistakeLocal[x.question.id],
+          "answerMistake('"+x.question.id+"',", "retryMistake('"+x.question.id+"')")
+      + '</div>';
+  });
+  return h + '</div>';
+}
+function answerMistake(qid, sel){
+  var y = window.scrollY;
+  mistakeLocal[qid] = sel; render(); window.scrollTo(0,y);
+  var f = allQuestions().filter(function(x){return x.question.id===qid})[0];
+  if(f && sel === f.question.correct){
+    setTimeout(function(){
+      var y2 = window.scrollY;
+      state.wrongIds = state.wrongIds.filter(function(id){return id!==qid});
+      state.answers[qid] = sel; delete mistakeLocal[qid];
+      save(); if(view.kind==="mistakes"){ render(); window.scrollTo(0,y2); }
+    }, 900);
+  }
+}
+function retryMistake(qid){
+  var y = window.scrollY;
+  delete mistakeLocal[qid]; render(); window.scrollTo(0,y);
+}
+
+render();
+</script>
+</body>
+</html>
