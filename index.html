@@ -209,6 +209,43 @@ ul.tight li::before{content:"";width:.42rem;height:.42rem;border-radius:99px;bac
 .bottom-nav .badge{position:absolute;top:.28rem;inset-inline-end:calc(50% - 1.35rem);min-width:1.15rem;height:1.15rem;border-radius:99px;background:var(--accent);color:#fff;font-size:.65rem;display:flex;align-items:center;justify-content:center;padding:0 .25rem}
 .flash-card{display:flex;width:100%;min-height:15rem;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;border-top:6px solid var(--course)}
 .result-mark{width:4.5rem;height:4.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:2.4rem;font-weight:900}
+
+.exam-list{display:grid;gap:.6rem}
+.exam-row{display:flex;align-items:center;gap:.75rem;width:100%;padding:.85rem;text-align:right}
+.exam-row .iconbox{background:var(--course);color:#fff}
+.exam-meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.exam-meta span{background:var(--course-bg);color:var(--course-ink);border-radius:99px;padding:.18rem .55rem;font-size:.7rem;font-weight:800;line-height:1.5}
+.exam-card{padding:1rem;margin-bottom:.75rem;border-top:6px solid var(--course)}
+.exam-card-head{display:flex;align-items:center;gap:.8rem}
+.exam-card .iconbox{width:3.25rem;height:3.25rem;border-radius:1rem;background:var(--course);color:#fff}
+.exam-card .iconbox svg{width:1.8rem;height:1.8rem}
+.exam-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:.8rem}
+.exam-scores div{background:var(--surface-alt);border-radius:.75rem;padding:.5rem .35rem;text-align:center}
+.exam-scores b{display:block;font-size:.95rem;line-height:1.3}
+.exam-scores span{color:var(--dim);font-size:.68rem;line-height:1.45}
+.course-exam-btn{display:flex;align-items:center;gap:.65rem;width:100%;margin-top:.85rem;background:var(--course-bg);color:var(--course-ink);border:1.5px solid var(--course);border-radius:.95rem;padding:.7rem .8rem;text-align:right;font-weight:900;line-height:1.5}
+.course-exam-btn svg{width:1.35rem;height:1.35rem;flex-shrink:0}
+.course-exam-btn small{display:block;font-weight:700;opacity:.88;line-height:1.55}
+.exam-toolbar{display:flex;align-items:center;gap:.75rem;padding:.8rem .9rem;margin-bottom:.35rem}
+.timer{display:inline-flex;align-items:center;gap:.4rem;direction:ltr;background:var(--navy);color:#fff;border-radius:.8rem;padding:.5rem .75rem;font-weight:900;font-size:1.15rem;line-height:1.2;font-variant-numeric:tabular-nums;flex-shrink:0}
+.timer svg{width:1.15rem;height:1.15rem}
+.timer.low{background:var(--accent)}
+.qnav{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-top:.7rem}
+.qnav button{position:relative;min-height:2.65rem;border-radius:.75rem;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);font-weight:900;font-size:.85rem;padding:0}
+.qnav button.answered{background:var(--course);border-color:var(--course);color:#fff}
+.qnav button.current{border-color:var(--course-ink);box-shadow:0 0 0 3px var(--course-bg)}
+.qnav button.flagged::after{content:"";position:absolute;top:.26rem;inset-inline-end:.26rem;width:.52rem;height:.52rem;border-radius:50%;background:var(--gold-border);border:1.5px solid var(--surface)}
+.flagbtn{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%}
+.flagbtn svg{width:1.15rem;height:1.15rem}
+.flagbtn.on{background:var(--amber-bg);border-color:var(--gold-border);color:var(--amber)}
+.confirm-overlay{position:fixed;inset:0;z-index:80;background:rgba(6,20,38,.62);display:flex;align-items:flex-end;justify-content:center;padding:1rem;padding-bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.confirm-box{background:var(--surface);color:var(--text);border-radius:1.2rem;padding:1.1rem;width:min(28rem,100%);box-shadow:var(--shadow-lg)}
+.analysis-row{padding:.75rem 0;border-top:1px dashed var(--border)}
+.analysis-row:first-of-type{border-top:0;padding-top:.35rem}
+.analysis-row .bar{margin-top:.45rem}
+.analysis-row .bar>i{background:var(--course)}
+.analysis-row.weak .bar>i{background:var(--accent)}
+@media (max-width:380px){.qnav{gap:.32rem}.qnav button{font-size:.78rem;min-height:2.45rem}.timer{font-size:1.02rem;padding:.45rem .6rem}}
 @media (min-width:640px){
   main{padding-inline:1rem}
   .vgrid{grid-template-columns:repeat(3,1fr)}
@@ -290,7 +327,9 @@ var ICONS = {
   map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15M15 6v15"/>',
   hand:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-3 0-5-1.5-6.6-4.5L4 13c-.5-1 .8-2.1 1.8-1.4L8 13"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
-  dna:'<path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2.5 1.7-4 4-5M17 21c0-2.5-1.7-4-4-5M8 6h8M8 18h8M9.5 12h5"/>'
+  dna:'<path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2.5 1.7-4 4-5M17 21c0-2.5-1.7-4-4-5M8 6h8M8 18h8M9.5 12h5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 5h12l-2.5 3.5L17 12H5"/>'
 };
 function icon(name, cls){
   return '<svg class="'+(cls||"svgicon")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.layers)+'</svg>';
@@ -328,10 +367,11 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 
 /* ===== التقدم بيتحفظ على الجهاز نفسه ===== */
 var LS_KEY = "huawei-cloud-study-v1";
-var EMPTY = {position:null,doneSteps:[],answers:{},wrongIds:[],bestScore:null,lastScore:null,testsTaken:0,theme:null};
+var EMPTY = {position:null,doneSteps:[],answers:{},wrongIds:[],bestScore:null,lastScore:null,testsTaken:0,theme:null,examResults:{}};
 var state;
 try{ state = Object.assign({}, EMPTY, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }
 catch(e){ state = Object.assign({}, EMPTY); }
+if(!state.examResults || typeof state.examResults !== "object") state.examResults = {};
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 
 var view = {kind:"home"};
@@ -352,9 +392,9 @@ function themeButton(){
   var dark=effectiveTheme()==="dark";
   return '<button class="themebtn" onclick="toggleTheme()" aria-label="'+(dark?"تشغيل الوضع الفاتح":"تشغيل الوضع الليلي")+'" title="'+(dark?"الوضع الفاتح":"الوضع الليلي")+'">'+icon(dark?"sun":"moon")+'</button>';
 }
-function go(v){ view = v; render(); if(!(v.kind==="lesson" && v.resume)) window.scrollTo(0,0); }
+function go(v){ if(v.kind !== "exam") clearExamTimer(); view = v; render(); if(!(v.kind==="lesson" && v.resume)) window.scrollTo(0,0); }
 function bottomNavHTML(){
-  var active = (view.kind==="home" || view.kind==="lesson") ? "home" : view.kind;
+  var active = (view.kind==="home" || view.kind==="lesson") ? "home" : ((view.kind==="exam" || view.kind==="test") ? "exams" : view.kind);
   function item(kind, iconName, label, badge){
     return '<button class="'+(active===kind?"active":"")+'" onclick="go({kind:\''+kind+'\'})" aria-current="'+(active===kind?"page":"false")+'">'
       + icon(iconName) + '<span>'+label+'</span>'
@@ -362,7 +402,7 @@ function bottomNavHTML(){
   }
   return item("home","book","الدروس")
     + item("flash","cards","الحفظ")
-    + item("test","clipboard","الاختبار")
+    + item("exams","clipboard","الامتحانات")
     + item("mistakes","target","غلطاتي", state.wrongIds.length || "")
     + item("glossary","search","القاموس");
 }
@@ -373,6 +413,8 @@ function render(){
   else if(view.kind==="lesson") app.innerHTML = lessonHTML(view.lessonId);
   else if(view.kind==="glossary"){ app.innerHTML = glossaryHTML(); bindGlossary(); }
   else if(view.kind==="flash") app.innerHTML = flashHTML();
+  else if(view.kind==="exams") app.innerHTML = examsHTML();
+  else if(view.kind==="exam") app.innerHTML = examHTML();
   else if(view.kind==="test") app.innerHTML = testHTML();
   else if(view.kind==="mistakes") app.innerHTML = mistakesHTML();
   var nav=document.getElementById("bottomNav");
@@ -382,9 +424,9 @@ function render(){
     if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },60);
   }
 }
-function backBar(title, sub, ci){
+function backBar(title, sub, ci, target){
   return '<div class="backbar"><div style="display:flex;align-items:center;gap:.6rem">'
-    + '<button class="backbtn" aria-label="رجوع للرئيسية" onclick="go({kind:\'home\'})"><span class="chev back"></span></button>'
+    + '<button class="backbtn" aria-label="رجوع" onclick="go({kind:\''+(target||"home")+'\'})"><span class="chev back"></span></button>'
     + '<div style="flex:1;min-width:0"><h1 style="overflow-wrap:anywhere">'+esc(title)+'</h1>'
     + (sub ? '<p class="en muted" dir="ltr" style="margin:0;text-align:left;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sub)+'</p>' : '')
     + '</div>'
@@ -451,11 +493,13 @@ function homeHTML(){
   }
   h += '<div class="modegrid">'
     + mode("flash","cards",1,"وضع الحفظ","بطاقات مصطلحات")
-    + mode("test","clipboard",0,"اختبار شامل", qs.length+" سؤال مخلوط")
+    + mode("exams","clipboard",0,"امتحانات المحاكاة","3 امتحانات · 60 سؤال · 90 دقيقة")
     + mode("mistakes","target",2,"غلطاتي بس", state.wrongIds.length ? state.wrongIds.length+" سؤال محتاج مراجعة" : "مفيش غلطات لسه")
     + mode("glossary","book",0,"قاموس المصطلحات", glossaryTerms().length+" مصطلح بالنطق والمعنى")
     + '</div>';
 
+  h += '<div class="section-title"><h2>الامتحانات</h2><span class="small muted">محاكاة · 60 سؤال · 90 دقيقة · النجاح من 600</span></div>'
+    + '<div class="exam-list">' + COURSES.map(function(c, ci){ return examRowHTML(ci); }).join("") + '</div>';
   h += '<div class="section-title"><h2>الكورسات الثلاثة</h2><span class="small muted">'+lessons.length+' درس · '+qs.length+' سؤال</span></div>';
   COURSES.forEach(function(course, ci){
     var courseLessons = [];
@@ -467,6 +511,7 @@ function homeHTML(){
     });
     var courseDone = courseLessons.filter(function(l){return l.steps.every(function(s){return state.doneSteps.indexOf(s.id)>=0})}).length;
     var mastery=courseSteps?Math.round(courseDoneSteps/courseSteps*100):0;
+    var courseExamRes = examResult(ci), courseExamBest = examBestPoints(courseExamRes);
     var open = openCourse === course.id;
     h += '<section class="card course-card '+courseClass(ci)+'">'
       + '<div class="course-head"><div style="display:flex;align-items:center;gap:.8rem">'
@@ -475,7 +520,11 @@ function homeHTML(){
       + '<p class="small muted" style="margin:.15rem 0 0;line-height:1.55">'+esc(course.title)+' · '+esc(course.note)+'</p></div></div>'
       + '<div class="course-meta"><div><b>'+courseLessons.length+'</b><span>درس</span></div><div><b>'+course.chapters.length+'</b><span>فصل</span></div><div><b>'+courseQuestions+'</b><span>سؤال</span></div></div>'
       + '<div class="mastery"><span class="small muted" style="font-weight:800">نسبة الإتقان</span><div class="bar" role="progressbar" aria-valuenow="'+mastery+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+mastery+'%"></i></div><b>'+mastery+'%</b></div>'
-      + '<p class="tiny muted" style="margin:.35rem 0 0">خلصت '+courseDone+' من '+courseLessons.length+' درس · '+courseDoneSteps+' من '+courseSteps+' خطوة</p></div>'
+      + '<p class="tiny muted" style="margin:.35rem 0 0">خلصت '+courseDone+' من '+courseLessons.length+' درس · '+courseDoneSteps+' من '+courseSteps+' خطوة</p>'
+      + '<button class="course-exam-btn" onclick="openExamIntro('+ci+')">'+icon("clipboard")
+      + '<span style="flex:1;min-width:0">امتحان محاكاة <span class="en" dir="ltr">'+esc(course.titleEn)+'</span>'
+      + '<small>60 سؤال موزعة على الفصول · 90 دقيقة'+(courseExamBest!=null ? ' · أفضل درجة '+courseExamBest+'/1000' : '')+'</small></span>'
+      + '<span class="chev"></span></button></div>'
       + '<button class="course-toggle" aria-expanded="'+open+'" onclick="toggleCourse(\''+course.id+'\')">'+(open?"إخفاء الفصول والدروس":"عرض الفصول والدروس")+'<span class="chev'+(open?" open":"")+'"></span></button>';
     if(open){
       course.chapters.forEach(function(chapter, chi){
@@ -1133,7 +1182,7 @@ function lessonHTML(lessonId){
       }).join("")+'</ul>'
     + (nextLesson
         ? '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="go({kind:\'lesson\',lessonId:\''+nextLesson.id+'\',resume:false})">الدرس اللي بعده: '+esc(nextLesson.title)+'</button>'
-        : '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="go({kind:\'test\'})">خلصت الدروس المتاحة، جرّب الاختبار الشامل</button>')
+        : '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="openExamIntro('+ci+')">خلصت الدروس، جرّب امتحان محاكاة الكورس</button>')
     + '</section></div></div>';
   return h;
 }
@@ -1222,7 +1271,7 @@ function testHTML(){
   var score = qs.filter(function(q){return test.picked[q.id]===q.correct}).length;
   var percent = qs.length ? Math.round(score/qs.length*100) : 0;
   if(test.finished){
-    var h = backBar("نتيجة الاختبار","Test result")
+    var h = backBar("نتيجة الاختبار","Test result",null,"exams")
       + '<div class="card" style="padding:1.5rem;text-align:center">'
       + '<div class="result-mark" style="background:'+(percent>=60?'var(--success-bg);color:var(--success)':'var(--danger-bg);color:var(--danger)')+'">'+(percent>=60?'✓':'✕')+'</div>'
       + '<p style="font-size:2.4rem;font-weight:900;margin:.65rem 0 0">'+percent+'%</p>'
@@ -1245,7 +1294,7 @@ function testHTML(){
     return h + '</div>';
   }
   var q = qs[test.idx], sel = test.picked[q.id], isLast = test.idx === qs.length-1;
-  var h = backBar("اختبار شامل","All questions, shuffled")
+  var h = backBar("اختبار شامل","All questions, shuffled",null,"exams")
     + progressBar(Math.round((test.idx+1)/qs.length*100), "سؤال "+(test.idx+1)+" من "+qs.length)
     + '<div class="card" style="padding:1rem">'
     + '<p style="margin:0;font-size:.9375rem;font-weight:600;line-height:1.9">'+esc(q.q)+'</p>'
@@ -1284,6 +1333,414 @@ function testRestart(){
   render(); window.scrollTo(0,0);
 }
 
+
+/* ===== امتحانات المحاكاة: امتحان لكل كورس =====
+   60 سؤالًا تُسحب عشوائيًا من بنك أسئلة دروس الكورس موزعة على فصوله،
+   في 90 دقيقة، والدرجة من 1000 والنجاح من 600،
+   والإجابات والشرح بعد التسليم فقط. */
+var EXAM_QUESTION_COUNT = 60, EXAM_MINUTES = 90, EXAM_TOTAL_POINTS = 1000, EXAM_PASS_POINTS = 600;
+var exam = null, examTimer = null;
+
+function examResult(ci){
+  var r = state.examResults ? state.examResults[COURSES[ci].id] : null;
+  return (r && typeof r === "object") ? r : null;
+}
+function examPointsFor(score, total){
+  return total ? Math.round(score / total * EXAM_TOTAL_POINTS) : 0;
+}
+function examBestPoints(r){
+  if(!r) return null;
+  if(r.bestPoints != null) return r.bestPoints;
+  if(r.best != null) return Math.round(r.best * 10);
+  return null;
+}
+function examLastPoints(r){
+  if(!r) return null;
+  if(r.lastPoints != null) return r.lastPoints;
+  if(r.last != null) return Math.round(r.last * 10);
+  return null;
+}
+function courseQuestionPool(ci){
+  var o = [], course = COURSES[ci];
+  course.chapters.forEach(function(chapter){
+    chapter.lessons.forEach(function(lesson){
+      lesson.steps.forEach(function(step){
+        o.push({course:course, courseIndex:ci, chapter:chapter, lesson:lesson, question:step.question});
+      });
+    });
+  });
+  return o;
+}
+function drawExamQuestions(ci){
+  var course = COURSES[ci], groups = [], total = 0;
+  course.chapters.forEach(function(chapter){
+    var pool = [];
+    chapter.lessons.forEach(function(lesson){
+      lesson.steps.forEach(function(step){
+        pool.push({course:course, courseIndex:ci, chapter:chapter, lesson:lesson, question:step.question});
+      });
+    });
+    if(pool.length){ groups.push({chapter:chapter, pool:shuffle(pool), quota:0, exact:0}); total += pool.length; }
+  });
+  var target = Math.min(EXAM_QUESTION_COUNT, total);
+  groups.forEach(function(g){
+    g.exact = target * g.pool.length / total;
+    g.quota = Math.max(1, Math.min(g.pool.length, Math.floor(g.exact)));
+  });
+  function quotaSum(){ return groups.reduce(function(s,g){ return s + g.quota; }, 0); }
+  while(quotaSum() > target){
+    var big = groups.filter(function(g){ return g.quota > 1; })
+      .sort(function(a,b){ return b.quota - a.quota; })[0];
+    if(!big) break;
+    big.quota--;
+  }
+  while(quotaSum() < target){
+    var room = groups.filter(function(g){ return g.quota < g.pool.length; })
+      .sort(function(a,b){ return (b.exact - b.quota) - (a.exact - a.quota); })[0];
+    if(!room) break;
+    room.quota++;
+  }
+  var picked = [];
+  groups.forEach(function(g){ picked = picked.concat(g.pool.slice(0, g.quota)); });
+  return shuffle(picked);
+}
+function formatExamTime(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(s / 60); s = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+function clearExamTimer(){ if(examTimer){ clearInterval(examTimer); examTimer = null; } }
+function startExamTimer(){
+  clearExamTimer();
+  examTimer = setInterval(tickExam, 500);
+  tickExam();
+}
+function tickExam(){
+  if(!exam || exam.stage !== "active") return;
+  var left = exam.endsAt - Date.now();
+  var wrap = document.getElementById("examTimer");
+  var text = document.getElementById("examTimerText");
+  if(text) text.textContent = formatExamTime(left);
+  if(wrap) wrap.classList.toggle("low", left <= 10 * 60 * 1000);
+  if(left <= 0) finishExam(true);
+}
+function examAnsweredCount(){
+  return exam.questions.filter(function(x){ return exam.picked[x.question.id] !== undefined; }).length;
+}
+function examFlaggedCount(){
+  return Object.keys(exam.flagged).filter(function(id){ return exam.flagged[id]; }).length;
+}
+function openExamIntro(ci){
+  if(exam && exam.stage === "active" && exam.courseIndex === ci){
+    go({kind:"exam", courseIndex:ci}); startExamTimer(); return;
+  }
+  clearExamTimer();
+  exam = {stage:"intro", courseIndex:ci, questions:[], idx:0, picked:{}, flagged:{},
+          confirmSubmit:false, autoSubmitted:false, endsAt:0, score:0, percent:0, points:0};
+  go({kind:"exam", courseIndex:ci});
+}
+function startExamAttempt(ci){
+  exam = {stage:"active", courseIndex:ci, questions:drawExamQuestions(ci), idx:0, picked:{}, flagged:{},
+          confirmSubmit:false, autoSubmitted:false,
+          endsAt:Date.now() + EXAM_MINUTES * 60 * 1000, score:0, percent:0, points:0};
+  render(); window.scrollTo(0,0); startExamTimer();
+}
+function beginExam(){ if(exam) startExamAttempt(exam.courseIndex); }
+function retryExam(){ if(exam) startExamAttempt(exam.courseIndex); }
+function resumeExam(){
+  if(!exam) return;
+  go({kind:"exam", courseIndex:exam.courseIndex});
+  if(exam.stage === "active") startExamTimer();
+}
+function examScoreText(ci){
+  var r = examResult(ci), last = examLastPoints(r), best = examBestPoints(r);
+  if(last == null) return "لسه ما بدأتش";
+  return "آخر درجة " + last + "/1000 · الأفضل " + best + "/1000";
+}
+function examRowHTML(ci){
+  var course = COURSES[ci];
+  return '<button class="card exam-row ' + courseClass(ci) + '" onclick="openExamIntro(' + ci + ')">'
+    + '<span class="iconbox">' + icon(COURSE_ICONS[ci]) + '</span>'
+    + '<span style="flex:1;min-width:0">'
+    + '<span class="en" dir="ltr" style="display:block;text-align:left;font-weight:900;line-height:1.4">' + esc(course.titleEn) + '</span>'
+    + '<span class="small muted" style="display:block;line-height:1.55">امتحان محاكاة · ' + esc(course.title) + '</span>'
+    + '<span class="exam-meta"><span>60 سؤال</span><span>90 دقيقة</span><span>' + esc(examScoreText(ci)) + '</span></span>'
+    + '</span><span class="chev"></span></button>';
+}
+function examCardHTML(ci){
+  var course = COURSES[ci], r = examResult(ci);
+  var bestPoints = examBestPoints(r), lastPoints = examLastPoints(r);
+  var running = exam && exam.stage === "active" && exam.courseIndex === ci;
+  var reviewable = exam && exam.stage === "finished" && exam.courseIndex === ci;
+  var h = '<section class="card exam-card ' + courseClass(ci) + '">'
+    + '<div class="exam-card-head"><span class="iconbox">' + icon(COURSE_ICONS[ci]) + '</span>'
+    + '<div style="flex:1;min-width:0">'
+    + '<p class="en" dir="ltr" style="margin:0;text-align:left;font-size:1rem;font-weight:900;line-height:1.4">' + esc(course.titleEn) + '</p>'
+    + '<p class="small muted" style="margin:.15rem 0 0;line-height:1.55">امتحان محاكاة · ' + esc(course.title) + '</p></div></div>'
+    + '<div class="exam-meta"><span>60 سؤال موزعة على ' + course.chapters.length + ' فصل</span>'
+    + '<span>90 دقيقة</span><span>الدرجة من 1000 · النجاح 600</span></div>'
+    + '<div class="exam-scores">'
+    + '<div><b>' + (bestPoints != null ? bestPoints : "—") + '</b><span>أفضل درجة /1000</span></div>'
+    + '<div><b>' + (lastPoints != null ? lastPoints : "—") + '</b><span>آخر درجة /1000</span></div>'
+    + '<div><b>' + (r && r.attempts ? r.attempts : "—") + '</b><span>محاولات</span></div></div>'
+    + '<button class="btn btn-accent" style="width:100%;margin-top:.85rem" onclick="openExamIntro(' + ci + ')">'
+    + (running ? "استكمال الامتحان الجاري" : "ابدأ الامتحان") + '</button>';
+  if(reviewable)
+    h += '<button class="btn btn-soft" style="width:100%;margin-top:.5rem" onclick="resumeExam()">عرض مراجعة آخر محاولة</button>';
+  return h + '</section>';
+}
+function examsHTML(){
+  var h = backBar("الامتحانات", "Mock exams")
+    + '<section class="summary-gold" style="margin-bottom:.85rem">'
+    + '<h2>' + icon("target") + 'شكل امتحان المحاكاة</h2>'
+    + '<ul class="tight">'
+    + '<li><span>60 سؤالًا في 90 دقيقة، موزعة على فصول الكورس.</span></li>'
+    + '<li><span>الدرجة من 1000 والنجاح من 600، زي صيغة الامتحان التجريبي الرسمي.</span></li>'
+    + '<li><span>تنقّل بين الأسئلة وعلّم أي سؤال للمراجعة، والتسليم تلقائي عند انتهاء الوقت.</span></li>'
+    + '<li><span>الإجابات والشرح بيظهروا بعد التسليم بس، مع تحليل أخطائك حسب الفصل.</span></li></ul>'
+    + '<p class="small" style="margin:.7rem 0 0;line-height:1.75">دي محاكاة تدريبية من بنك أسئلة الدروس اللي في الصفحة، مش أسئلة امتحان فعلي.</p></section>';
+  COURSES.forEach(function(course, ci){ h += examCardHTML(ci); });
+  h += '<button class="card exam-row course-0" style="margin-top:.15rem" onclick="go({kind:\'test\'})">'
+    + '<span class="iconbox">' + icon("clipboard") + '</span>'
+    + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:900;line-height:1.45">اختبار شامل مخلوط</span>'
+    + '<span class="small muted" style="display:block;line-height:1.55">' + allQuestions().length + ' سؤال من التلات كورسات، من غير مؤقّت</span></span>'
+    + '<span class="chev"></span></button>';
+  return h;
+}
+function examIntroHTML(ci){
+  var course = COURSES[ci], r = examResult(ci), pool = courseQuestionPool(ci).length;
+  var h = '<div class="' + courseClass(ci) + '">'
+    + backBar("امتحان محاكاة", course.titleEn, ci, "exams")
+    + '<section class="card exam-card">'
+    + '<div class="exam-card-head"><span class="iconbox">' + icon(COURSE_ICONS[ci]) + '</span>'
+    + '<div style="flex:1;min-width:0">'
+    + '<p class="en" dir="ltr" style="margin:0;text-align:left;font-size:1.05rem;font-weight:900;line-height:1.4">' + esc(course.titleEn) + '</p>'
+    + '<p class="small muted" style="margin:.15rem 0 0;line-height:1.55">' + esc(course.title) + '</p></div></div>'
+    + '<ul class="tight">'
+    + '<li><span>60 سؤالًا تُسحب عشوائيًا من بنك ' + pool + ' سؤال، موزعة على فصول الكورس الـ' + course.chapters.length + '.</span></li>'
+    + '<li><span>الوقت 90 دقيقة بمؤقّت ظاهر، والتسليم تلقائي أول ما الوقت يخلص.</span></li>'
+    + '<li><span>الدرجة من 1000 والنجاح من 600.</span></li>'
+    + '<li><span>تقدر تتنقّل بين الأسئلة وتعلّم أي سؤال للمراجعة وترجعله.</span></li>'
+    + '<li><span>أثناء الحل مش هتشوف الإجابة الصح ولا الشرح؛ بيظهروا بعد التسليم مع تحليل أخطائك حسب الفصل.</span></li></ul>';
+  var introBest = examBestPoints(r), introLast = examLastPoints(r);
+  if(introLast != null)
+    h += '<div class="exam-scores">'
+      + '<div><b>' + introBest + '</b><span>أفضل درجة /1000</span></div>'
+      + '<div><b>' + introLast + '</b><span>آخر درجة /1000</span></div>'
+      + '<div><b>' + (r.attempts || 0) + '</b><span>محاولات</span></div></div>';
+  h += '<button class="btn btn-accent" style="width:100%;margin-top:1rem" onclick="beginExam()">ابدأ الامتحان الآن</button>'
+    + '<p class="small muted" style="margin:.65rem 0 0;line-height:1.75;text-align:center">محاكاة تدريبية من أسئلة الدروس، مش أسئلة امتحان فعلي.</p>'
+    + '</section></div>';
+  return h;
+}
+function examActiveHTML(ci){
+  var course = COURSES[ci], entry = exam.questions[exam.idx], q = entry.question;
+  var sel = exam.picked[q.id], answered = examAnsweredCount(), flagged = examFlaggedCount();
+  var left = exam.endsAt - Date.now(), total = exam.questions.length;
+  var h = '<div class="' + courseClass(ci) + '">'
+    + backBar("امتحان محاكاة", course.titleEn, ci, "exams")
+    + '<div class="card exam-toolbar">'
+    + '<span class="timer' + (left <= 10 * 60 * 1000 ? " low" : "") + '" id="examTimer" role="timer" aria-label="الوقت المتبقي">'
+    + icon("clock") + '<span id="examTimerText">' + formatExamTime(left) + '</span></span>'
+    + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:900;line-height:1.5">جاوبت ' + answered + ' من ' + total + '</span>'
+    + '<span class="small muted" style="display:block;line-height:1.55">'
+    + (flagged ? flagged + ' سؤال معلّم للمراجعة' : 'مفيش أسئلة معلّمة للمراجعة') + '</span></span></div>'
+    + progressBar(Math.round(answered / total * 100), answered + "/" + total + " مجاب")
+    + '<div class="card" style="padding:1rem">'
+    + '<p class="tiny muted" style="margin:0;font-weight:800;line-height:1.6">' + esc(entry.chapter.title) + ' · ' + esc(entry.lesson.title) + '</p>'
+    + '<p class="small" style="margin:.35rem 0 0;font-weight:900;color:var(--course-ink)">سؤال ' + (exam.idx + 1) + ' من ' + total + '</p>'
+    + '<p style="margin:.35rem 0 0;font-size:1rem;font-weight:800;line-height:1.9">' + esc(q.q) + '</p>'
+    + '<div style="display:grid;gap:.5rem;margin-top:.75rem">';
+  q.options.forEach(function(opt, i){
+    h += '<button class="opt' + (sel === i ? " picked" : "") + '" aria-pressed="' + (sel === i) + '" onclick="examPick(' + i + ')">'
+      + '<span class="letter" aria-hidden="true">' + LETTERS[i] + '</span><span style="flex:1">' + esc(opt) + '</span></button>';
+  });
+  h += '</div>'
+    + '<button class="btn btn-soft flagbtn' + (exam.flagged[q.id] ? " on" : "") + '" style="margin-top:.85rem" aria-pressed="' + !!exam.flagged[q.id] + '" onclick="examToggleFlag()">'
+    + icon("flag") + (exam.flagged[q.id] ? "معلّم للمراجعة ✓" : "علّم السؤال ده للمراجعة") + '</button>'
+    + '<div style="display:flex;gap:.5rem;margin-top:.6rem">'
+    + '<button class="btn btn-soft" ' + (exam.idx === 0 ? "disabled" : "") + ' onclick="examMove(-1)">اللي قبله</button>'
+    + '<button class="btn btn-navy" style="flex:1" ' + (exam.idx === total - 1 ? "disabled" : "") + ' onclick="examMove(1)">اللي بعده</button></div>'
+    + '<button class="btn btn-accent" style="width:100%;margin-top:.6rem" onclick="examRequestSubmit()">سلّم الامتحان</button>'
+    + '</div>'
+    + '<div class="card" style="padding:1rem;margin-top:.85rem">'
+    + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap">'
+    + '<h2 style="margin:0;font-size:.95rem">خريطة الأسئلة</h2>'
+    + '<span class="small muted">المتلوّن = مجاب · النقطة الذهبية = معلّم للمراجعة</span></div>'
+    + '<div class="qnav">';
+  exam.questions.forEach(function(x, i){
+    var cls = (exam.picked[x.question.id] !== undefined ? " answered" : "")
+      + (i === exam.idx ? " current" : "")
+      + (exam.flagged[x.question.id] ? " flagged" : "");
+    var label = "سؤال " + (i + 1)
+      + (exam.picked[x.question.id] !== undefined ? "، مجاب" : "، من غير إجابة")
+      + (exam.flagged[x.question.id] ? "، معلّم للمراجعة" : "");
+    h += '<button class="' + cls.trim() + '" aria-label="' + label + '"'
+      + (i === exam.idx ? ' aria-current="true"' : "") + ' onclick="examJump(' + i + ')">' + (i + 1) + '</button>';
+  });
+  h += '</div>'
+    + '<button class="btn btn-accent" style="width:100%;margin-top:.85rem" onclick="examRequestSubmit()">سلّم الامتحان</button>'
+    + '</div>';
+  if(exam.confirmSubmit){
+    var unanswered = total - answered;
+    h += '<div class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="examConfirmTitle">'
+      + '<div class="confirm-box">'
+      + '<h2 id="examConfirmTitle" style="margin:0;font-size:1.05rem">تسلّم الامتحان دلوقتي؟</h2>'
+      + '<p class="small muted" style="margin:.5rem 0 0;line-height:1.85">لسه فيه ' + unanswered + ' سؤال من غير إجابة'
+      + (flagged ? '، و' + flagged + ' سؤال معلّم للمراجعة' : '')
+      + '. الأسئلة اللي من غير إجابة هتتحسب غلط.</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem">'
+      + '<button class="btn btn-soft" onclick="examCancelSubmit()">كمّل الحل</button>'
+      + '<button class="btn btn-accent" onclick="finishExam(false)">أيوه، سلّم</button>'
+      + '</div></div></div>';
+  }
+  return h + '</div>';
+}
+function examRerenderKeepScroll(){
+  var y = window.scrollY; render(); window.scrollTo(0, y);
+}
+function examPick(i){
+  exam.picked[exam.questions[exam.idx].question.id] = i;
+  examRerenderKeepScroll();
+}
+function examMove(d){
+  exam.idx = Math.max(0, Math.min(exam.questions.length - 1, exam.idx + d));
+  examRerenderKeepScroll();
+}
+function examJump(i){ exam.idx = i; examRerenderKeepScroll(); }
+function examToggleFlag(){
+  var id = exam.questions[exam.idx].question.id;
+  if(exam.flagged[id]) delete exam.flagged[id]; else exam.flagged[id] = true;
+  examRerenderKeepScroll();
+}
+function examRequestSubmit(){
+  if(examAnsweredCount() < exam.questions.length){
+    exam.confirmSubmit = true; examRerenderKeepScroll();
+  } else finishExam(false);
+}
+function examCancelSubmit(){
+  exam.confirmSubmit = false; examRerenderKeepScroll();
+}
+function finishExam(auto){
+  if(!exam || exam.stage !== "active") return;
+  clearExamTimer();
+  exam.confirmSubmit = false;
+  exam.autoSubmitted = !!auto;
+  exam.stage = "finished";
+  var qs = exam.questions;
+  var score = qs.filter(function(x){ return exam.picked[x.question.id] === x.question.correct; }).length;
+  var percent = qs.length ? Math.round(score / qs.length * 100) : 0;
+  var points = examPointsFor(score, qs.length);
+  exam.score = score; exam.percent = percent; exam.points = points;
+  if(!state.examResults || typeof state.examResults !== "object") state.examResults = {};
+  var id = COURSES[exam.courseIndex].id, prev = state.examResults[id] || {};
+  state.examResults[id] = {
+    best: Math.max(prev.best || 0, percent), last: percent,
+    bestPoints: Math.max(examBestPoints(prev) || 0, points), lastPoints: points,
+    lastPassed: points >= EXAM_PASS_POINTS,
+    attempts: (prev.attempts || 0) + 1, lastScore: score, lastTotal: qs.length
+  };
+  var wrong = {};
+  state.wrongIds.forEach(function(wid){ wrong[wid] = 1; });
+  qs.forEach(function(x){
+    if(exam.picked[x.question.id] === x.question.correct) delete wrong[x.question.id];
+    else wrong[x.question.id] = 1;
+  });
+  state.wrongIds = Object.keys(wrong);
+  save(); render(); window.scrollTo(0, 0);
+}
+function examResultHTML(ci){
+  var course = COURSES[ci], qs = exam.questions, score = exam.score, percent = exam.percent;
+  var points = exam.points, passed = points >= EXAM_PASS_POINTS;
+  var r = examResult(ci), bestPoints = examBestPoints(r);
+  var msg = percent >= 85 ? "ممتاز، جاهز تكمل بثقة"
+    : percent >= 70 ? "كويس جدًا، راجع الغلطات وهتثبت"
+    : passed ? "ناجح، راجع الغلطات عشان ترفع درجتك"
+    : "لسه ما وصلتش لدرجة النجاح، ركّز على الفصول الضعيفة تحت";
+  var h = '<div class="' + courseClass(ci) + '">'
+    + backBar("نتيجة الامتحان", course.titleEn, ci, "exams")
+    + '<div class="card" style="padding:1.5rem;text-align:center">'
+    + '<div class="result-mark" style="background:' + (passed ? 'var(--success-bg);color:var(--success)' : 'var(--danger-bg);color:var(--danger)') + '">'
+    + (passed ? '✓' : '✕') + '</div>'
+    + '<p style="font-size:2.4rem;font-weight:900;margin:.65rem 0 0;line-height:1.2">' + points
+    + '<span style="font-size:1.05rem;color:var(--dim)"> / 1000</span></p>'
+    + '<p style="margin:.45rem 0 0"><span class="chip" style="background:'
+    + (passed ? 'var(--success-bg);color:var(--success)' : 'var(--danger-bg);color:var(--danger)')
+    + ';font-size:.85rem;padding:.35rem .9rem">' + (passed ? '✓ ناجح' : '✕ لم ينجح') + ' · النجاح من 600</span></p>'
+    + '<p style="margin:.55rem 0 0;font-weight:900">' + msg + '</p>'
+    + '<p class="small muted" style="margin:.3rem 0 0;line-height:1.75">جاوبت صح على ' + score + ' من ' + qs.length + ' سؤال · ' + percent + '%'
+    + (bestPoints != null ? ' · أفضل درجة ليك ' + bestPoints + '/1000' : '') + '</p>'
+    + (exam.autoSubmitted ? '<p class="small" style="margin:.45rem 0 0;font-weight:900;color:var(--accent)">انتهى الوقت وتم التسليم تلقائيًا.</p>' : '')
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem">'
+    + '<button class="btn btn-accent" onclick="retryExam()">محاولة جديدة بأسئلة مختلفة</button>'
+    + '<button class="btn btn-soft" onclick="go({kind:\'exams\'})">كل الامتحانات</button></div>'
+    + (state.wrongIds.length ? '<button class="btn btn-soft" style="width:100%;margin-top:.5rem" onclick="go({kind:\'mistakes\'})">راجع غلطاتي (' + state.wrongIds.length + ')</button>' : '')
+    + '</div>';
+  var byChapter = {};
+  qs.forEach(function(x){
+    var row = byChapter[x.chapter.id] || (byChapter[x.chapter.id] = {chapter:x.chapter, total:0, correct:0, percent:0});
+    row.total++;
+    if(exam.picked[x.question.id] === x.question.correct) row.correct++;
+  });
+  var rows = Object.keys(byChapter).map(function(k){ return byChapter[k]; });
+  rows.forEach(function(row){ row.percent = Math.round(row.correct / row.total * 100); });
+  rows.sort(function(a, b){
+    return (a.percent - b.percent) || ((b.total - b.correct) - (a.total - a.correct));
+  });
+  h += '<div class="card" style="padding:1rem;margin-top:.85rem">'
+    + '<h2 style="margin:0 0 .35rem;font-size:1rem">تحليل أخطائك حسب الفصل</h2>'
+    + '<p class="small muted" style="margin:0 0 .5rem;line-height:1.7">الأضعف الأول، عشان تعرف تراجع إيه قبل المحاولة الجاية.</p>';
+  rows.forEach(function(row){
+    h += '<div class="analysis-row' + (row.percent < 70 ? ' weak' : '') + '">'
+      + '<div style="display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start">'
+      + '<span style="min-width:0"><span style="display:block;font-weight:900;line-height:1.55">' + esc(row.chapter.title) + '</span>'
+      + '<span class="en tiny muted" dir="ltr" style="display:block;text-align:left">' + esc(row.chapter.titleEn) + '</span></span>'
+      + '<b style="white-space:nowrap">' + row.correct + '/' + row.total + ' · ' + row.percent + '%</b></div>'
+      + '<div class="bar" role="progressbar" aria-valuenow="' + row.percent + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + row.percent + '%"></i></div>'
+      + (row.percent < 70 ? '<p class="tiny" style="margin:.3rem 0 0;color:var(--accent);font-weight:900">محتاج مراجعة</p>' : '')
+      + '</div>';
+  });
+  h += '</div>';
+  var wrongEntries = [];
+  qs.forEach(function(x, i){
+    if(exam.picked[x.question.id] !== x.question.correct) wrongEntries.push({entry:x, num:i + 1});
+  });
+  if(!wrongEntries.length){
+    h += '<section class="summary-gold" style="margin-top:.85rem"><h2>' + icon("star") + 'مفيش غلطات في المحاولة دي</h2>'
+      + '<p class="small" style="margin:.5rem 0 0;line-height:1.8">جاوبت كل الأسئلة صح. جرّب محاولة جديدة بأسئلة مختلفة عشان تثبّت مستواك.</p></section>';
+  } else {
+    h += '<h2 class="small muted" style="margin:1.25rem 0 .5rem">مراجعة أسئلتك الغلط (' + wrongEntries.length + ')</h2>'
+      + '<div style="display:grid;gap:.5rem">';
+    wrongEntries.forEach(function(w){
+      var x = w.entry, q = x.question, sel = exam.picked[q.id];
+      h += '<div class="card" style="padding:1rem">'
+        + '<p class="tiny muted" style="margin:0;font-weight:800;line-height:1.6">سؤال ' + w.num + ' · ' + esc(x.chapter.title) + ' · ' + esc(x.lesson.title) + '</p>'
+        + '<p style="margin:.4rem 0 0;font-size:.95rem;font-weight:800;line-height:1.85">'
+        + '<span style="display:inline-flex;width:1.8rem;height:1.8rem;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:900;background:var(--danger);vertical-align:middle">✕</span> '
+        + esc(q.q) + '</p>'
+        + (sel !== undefined
+            ? '<p class="small" style="margin:.45rem 0 0;color:var(--accent);line-height:1.75">إجابتك: ' + esc(q.options[sel]) + '</p>'
+            : '<p class="small" style="margin:.45rem 0 0;color:var(--accent);font-weight:800">ما جاوبتش على السؤال ده.</p>')
+        + '<p class="small" style="margin:.25rem 0 0;font-weight:800;color:var(--teal);line-height:1.75">الصح: ' + esc(q.options[q.correct]) + '</p>'
+        + '<p class="small muted" style="margin:.3rem 0 0;line-height:1.8">' + esc(q.explain) + '</p>'
+        + '<button class="jumpbtn" onclick="go({kind:\'lesson\',lessonId:\'' + x.lesson.id + '\',resume:false})">افتح الدرس وراجع الفكرة</button>'
+        + '</div>';
+    });
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function examHTML(){
+  var ci = (view.courseIndex != null ? view.courseIndex : (exam ? exam.courseIndex : 0));
+  if(!exam || exam.courseIndex !== ci){
+    exam = {stage:"intro", courseIndex:ci, questions:[], idx:0, picked:{}, flagged:{},
+            confirmSubmit:false, autoSubmitted:false, endsAt:0, score:0, percent:0, points:0};
+  }
+  if(exam.stage === "active") return examActiveHTML(ci);
+  if(exam.stage === "finished") return examResultHTML(ci);
+  return examIntroHTML(ci);
+}
+
 /* ===== غلطاتي بس ===== */
 var mistakeLocal = {};
 function mistakesHTML(){
@@ -1293,8 +1750,8 @@ function mistakesHTML(){
     return h + '<div class="card" style="padding:1.5rem;text-align:center">'
       + '<div class="result-mark" style="background:var(--success-bg);color:var(--success)">✓</div>'
       + '<p style="font-weight:700;margin:.5rem 0 0">مفيش غلطات دلوقتي</p>'
-      + '<p class="small muted" style="margin:.25rem 0 0;line-height:1.7">أي سؤال تغلط فيه في الدروس أو الاختبار هيظهر هنا، ولو جاوبته صح بيختفي من القائمة.</p>'
-      + '<button class="btn btn-accent" style="margin-top:1rem" onclick="go({kind:\'test\'})">جرّب الاختبار الشامل</button></div>';
+      + '<p class="small muted" style="margin:.25rem 0 0;line-height:1.7">أي سؤال تغلط فيه في الدروس أو الامتحانات هيظهر هنا، ولو جاوبته صح بيختفي من القائمة.</p>'
+      + '<button class="btn btn-accent" style="margin-top:1rem" onclick="go({kind:\'exams\'})">جرّب امتحان محاكاة</button></div>';
   }
   h += '<p class="small muted" style="margin:0 0 .5rem">'+wrong.length+' سؤال غلطت فيه. جاوب صح والسؤال هيتشال من هنا.</p>'
     + '<div style="display:grid;gap:.5rem">';
