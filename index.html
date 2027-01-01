@@ -611,7 +611,7 @@ decrease:["ديكريس","يقل"],different:["ديفرنت","مختلف"],compl
 quick:["كويك","سريع"],fast:["فاست","سريع"],slow:["سلو","بطيء"],large:["لارج","كبير"],group:["جروب","مجموعة"],
 groups:["جروبس","مجموعات"],level:["ليفل","مستوى"],order:["أوردر","ترتيب"],step:["ستيب","خطوة"],steps:["ستيبس","خطوات"]
 };
-var COURSE_ICONS = ["cloud","server","brain"];
+var COURSE_ICONS = ["cloud","server","brain","target","clipboard"];
 var LETTERS = ["أ","ب","ج","د"];
 var ICONS = {
   cloud:'<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
@@ -1705,11 +1705,97 @@ var EXAM_MODES = {
   real:{label:"وضع الامتحان الحقيقي", icon:"clipboard", desc:"أسئلة بالإنجليزي من غير أي تلميحات، عشان تقيس مستواك بجد قبل امتحان المنصة."}
 };
 
+/* ===== امتحانات وطنية محاكاة: 150 سؤال / 120 دقيقة، Cloud 60% + AI 40% =====
+   امتحانان ثابتان (National 1 و National 2) من بنك أسئلة الدروس،
+   90 سؤال Cloud (خدمات السحابة + الحوسبة السحابية) و60 سؤال AI.
+   دي محاكاة تدريبية، مش أسئلة الامتحان الفعلي، ومفيش ضمان لأي درجة. */
+var NATIONAL_EXAMS = [
+  {id:"national-1", title:"الامتحان الوطني — محاكاة 1", titleEn:"National Mock Exam 1", chapters:[]},
+  {id:"national-2", title:"الامتحان الوطني — محاكاة 2", titleEn:"National Mock Exam 2", chapters:[]}
+];
+function isNational(ci){ return ci === 3 || ci === 4; }
+function examCourse(ci){ return isNational(ci) ? NATIONAL_EXAMS[ci - 3] : COURSES[ci]; }
+function examQuestionCount(ci){ return isNational(ci) ? 150 : EXAM_QUESTION_COUNT; }
+function examMinutes(ci){ return isNational(ci) ? 120 : EXAM_MINUTES; }
+function seededRandom(seedText){
+  var h = 2166136261;
+  for(var i = 0; i < seedText.length; i++){ h ^= seedText.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function(){
+    h += 0x6D2B79F5;
+    var t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(a, seedText){
+  a = a.slice();
+  var rnd = seededRandom(seedText);
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function drawNationalSegment(ci, count, examNo, usedIds){
+  var course = COURSES[ci], groups = [], total = 0;
+  course.chapters.forEach(function(chapter){
+    var pool = [];
+    chapter.lessons.forEach(function(lesson){
+      lesson.steps.forEach(function(step){
+        pool.push({course:course, courseIndex:ci, chapter:chapter, lesson:lesson, step:step, question:step.question});
+      });
+    });
+    if(pool.length){ groups.push({chapter:chapter, pool:pool, quota:0, exact:0}); total += pool.length; }
+  });
+  groups.forEach(function(g){
+    g.exact = count * g.pool.length / total;
+    g.quota = Math.max(1, Math.min(g.pool.length, Math.floor(g.exact)));
+  });
+  function quotaSum(){ return groups.reduce(function(sum,g){ return sum + g.quota; }, 0); }
+  while(quotaSum() > count){
+    var big = groups.filter(function(g){ return g.quota > 1; })
+      .sort(function(a,b){ return b.quota - a.quota; })[0];
+    if(!big) break;
+    big.quota--;
+  }
+  while(quotaSum() < count){
+    var room = groups.filter(function(g){ return g.quota < g.pool.length; })
+      .sort(function(a,b){ return (b.exact - b.quota) - (a.exact - a.quota); })[0];
+    if(!room) break;
+    room.quota++;
+  }
+  var picked = [];
+  groups.forEach(function(g){
+    var ordered = seededShuffle(g.pool, "national" + examNo + "-" + g.chapter.id);
+    if(examNo === 2 && usedIds){
+      /* الامتحان التاني يفضّل أسئلة ما ظهرتش في الأول على قد ما البنك يسمح */
+      ordered = ordered.filter(function(x){ return !usedIds[x.question.id]; })
+        .concat(ordered.filter(function(x){ return usedIds[x.question.id]; }));
+    }
+    picked = picked.concat(ordered.slice(0, g.quota));
+  });
+  return picked;
+}
+function drawNationalQuestions(ci){
+  var examNo = ci - 2; /* 3 -> 1 ، 4 -> 2 */
+  var segments = [[0,34],[1,56],[2,60]]; /* Cloud 90 = 34+56 ، AI 60 */
+  var usedIds = null;
+  if(examNo === 2){
+    usedIds = {};
+    drawNationalQuestions(3).forEach(function(x){ usedIds[x.question.id] = 1; });
+  }
+  var picked = [];
+  segments.forEach(function(seg){
+    picked = picked.concat(drawNationalSegment(seg[0], seg[1], examNo, usedIds));
+  });
+  return seededShuffle(picked, "national-order-" + examNo);
+}
+
 function examEn(q){
   return EXAM_EN[q.id] || [q.q, q.options, "", ["","","",""]];
 }
 function examResult(ci){
-  var r = state.examResults ? state.examResults[COURSES[ci].id] : null;
+  var r = state.examResults ? state.examResults[examCourse(ci).id] : null;
   return (r && typeof r === "object") ? r : null;
 }
 function examModeResult(ci, mode){
@@ -1832,8 +1918,8 @@ function setExamMode(mode){
 }
 function startExamAttempt(ci, mode){
   exam = newExamState("active", ci, mode || (exam ? exam.mode : "training"));
-  exam.questions = drawExamQuestions(ci);
-  exam.endsAt = Date.now() + EXAM_MINUTES * 60 * 1000;
+  exam.questions = isNational(ci) ? drawNationalQuestions(ci) : drawExamQuestions(ci);
+  exam.endsAt = Date.now() + examMinutes(ci) * 60 * 1000;
   render(); window.scrollTo(0,0); startExamTimer();
 }
 function beginExam(){ if(exam) startExamAttempt(exam.courseIndex, exam.mode); }
@@ -1968,7 +2054,7 @@ function examModeScoreText(ci, mode){
   return "آخر " + last + " · الأفضل " + best;
 }
 function examCardHTML(ci){
-  var course = COURSES[ci], r = examResult(ci);
+  var course = examCourse(ci), r = examResult(ci);
   var running = exam && exam.stage === "active" && exam.courseIndex === ci;
   var reviewable = exam && exam.stage === "finished" && exam.courseIndex === ci;
   var trainBest = examBestPoints(examModeResult(ci, "training"));
@@ -1978,8 +2064,9 @@ function examCardHTML(ci){
     + '<div style="flex:1;min-width:0">'
     + '<p class="en" dir="ltr" style="margin:0;text-align:left;font-size:1rem;font-weight:900;line-height:1.4">' + esc(course.titleEn) + '</p>'
     + '<p class="small muted" style="margin:.15rem 0 0;line-height:1.55">امتحان محاكاة بالإنجليزي · ' + esc(course.title) + '</p></div></div>'
-    + '<div class="exam-meta"><span>60 سؤال بالإنجليزي</span>'
-    + '<span>90 دقيقة</span><span>الدرجة من 1000 · النجاح 600</span></div>'
+    + '<div class="exam-meta"><span>' + examQuestionCount(ci) + ' سؤال بالإنجليزي</span>'
+    + '<span>' + examMinutes(ci) + ' دقيقة</span><span>الدرجة من 1000 · النجاح 600</span>'
+    + (isNational(ci) ? '<span>Cloud 60% · AI 40%</span><span>هدف تدريبي 950+</span>' : '') + '</div>'
     + '<div class="exam-scores">'
     + '<div><b>' + (trainBest != null ? trainBest : "—") + '</b><span>أفضل درجة تدريب /1000</span></div>'
     + '<div><b>' + (realBest != null ? realBest : "—") + '</b><span>أفضل درجة حقيقي /1000</span></div>'
@@ -2003,13 +2090,15 @@ function examsHTML(){
     + '<section class="summary-gold" style="margin-bottom:.85rem">'
     + '<h2>' + icon("target") + 'شكل امتحان المحاكاة</h2>'
     + '<ul class="tight">'
-    + '<li><span>60 سؤالًا والاختيارات كلها بالإنجليزي زي الامتحان، في 90 دقيقة وموزعة على فصول الكورس.</span></li>'
+    + '<li><span><strong>الامتحان الوطني (محاكاة 1 و2):</strong> 150 سؤالًا في 120 دقيقة، Cloud 60% (90 سؤالًا) وAI 40% (60 سؤالًا)، زي توزيع الوطني.</span></li>'
+    + '<li><span>امتحان كل كورس: 60 سؤالًا والاختيارات كلها بالإنجليزي زي الامتحان، في 90 دقيقة وموزعة على فصول الكورس.</span></li>'
     + '<li><span>الدرجة من 1000 والنجاح من 600، زي صيغة الامتحان التجريبي الرسمي.</span></li>'
     + '<li><span><strong>وضع التدريب:</strong> زر Hint تحت كل سؤال يشرح معناه بالعربي، وضغطة تانية تدي تلميحًا أقوى، والضغط على المصطلح الصعب يعرض نطقه ومعناه.</span></li>'
     + '<li><span><strong>وضع الامتحان الحقيقي:</strong> من غير أي تلميحات خالص، عشان تقيس مستواك بجد.</span></li>'
     + '<li><span>تنقّل بين الأسئلة وعلّم أي سؤال للمراجعة، والتسليم تلقائي عند انتهاء الوقت.</span></li>'
     + '<li><span>بعد التسليم: نتيجتك وعدد أسئلة التلميح وتحليل أخطائك حسب الفصل وشرح عربي لسبب صحة الإجابة وخطأ باقي الاختيارات.</span></li></ul>'
-    + '<p class="small" style="margin:.7rem 0 0;line-height:1.75">دي محاكاة تدريبية من بنك أسئلة الدروس اللي في الصفحة، مش أسئلة امتحان فعلي.</p></section>';
+    + '<p class="small" style="margin:.7rem 0 0;line-height:1.75">دي محاكاة تدريبية من بنك أسئلة الدروس اللي في الصفحة، مش أسئلة امتحان فعلي، ومفيش ضمان إن نفس الأسئلة تيجي أو إنك تجيب درجة معينة؛ الهدف إنك تتدرّب على الحجم والوقت والتوزيع وتراجع غلطاتك لحد ما تقرّب من 950+.</p></section>';
+  h += examCardHTML(3) + examCardHTML(4);
   COURSES.forEach(function(course, ci){ h += examCardHTML(ci); });
   h += '<button class="card exam-row course-0" style="margin-top:.15rem" onclick="go({kind:\'test\'})">'
     + '<span class="iconbox">' + icon("clipboard") + '</span>'
@@ -2019,7 +2108,7 @@ function examsHTML(){
   return h;
 }
 function examIntroHTML(ci){
-  var course = COURSES[ci], r = examResult(ci), pool = courseQuestionPool(ci).length;
+  var course = examCourse(ci), r = examResult(ci), pool = isNational(ci) ? allQuestions().length : courseQuestionPool(ci).length;
   var mode = exam.mode, modeResult = examModeResult(ci, mode);
   var h = '<div class="' + courseClass(ci) + '">'
     + backBar("امتحان محاكاة", course.titleEn, ci, "exams")
@@ -2035,8 +2124,11 @@ function examIntroHTML(ci){
       }).join("")
     + '</div>'
     + '<ul class="tight">'
-    + '<li><span>60 سؤالًا بالإنجليزي تُسحب عشوائيًا من بنك ' + pool + ' سؤال، موزعة على فصول الكورس الـ' + course.chapters.length + '.</span></li>'
-    + '<li><span>الوقت 90 دقيقة بمؤقّت ظاهر، والتسليم تلقائي أول ما الوقت يخلص.</span></li>'
+    + (isNational(ci)
+        ? '<li><span>150 سؤالًا ثابتة بالإنجليزي: 90 سؤال Cloud (60%) من كورسي خدمات السحابة والحوسبة السحابية، و60 سؤال AI (40%)، موزعة على الفصول.</span></li>'
+          + '<li><span>الوقت 120 دقيقة بمؤقّت ظاهر، والتسليم تلقائي أول ما الوقت يخلص. الهدف التدريبي 950+ من 1000، من غير ضمان لأي درجة في الامتحان الفعلي.</span></li>'
+        : '<li><span>60 سؤالًا بالإنجليزي تُسحب عشوائيًا من بنك ' + pool + ' سؤال، موزعة على فصول الكورس الـ' + course.chapters.length + '.</span></li>'
+          + '<li><span>الوقت 90 دقيقة بمؤقّت ظاهر، والتسليم تلقائي أول ما الوقت يخلص.</span></li>')
     + '<li><span>الدرجة من 1000 والنجاح من 600.</span></li>'
     + (mode === "training"
         ? '<li><span>تحت كل سؤال زر Hint: الأول يشرح معنى السؤال والكلمات الصعبة بالعربي، والتاني تلميح أقوى من غير كشف الإجابة.</span></li>'
@@ -2061,7 +2153,7 @@ function examIntroHTML(ci){
   return h;
 }
 function examActiveHTML(ci){
-  var course = COURSES[ci], entry = exam.questions[exam.idx], q = entry.question;
+  var course = examCourse(ci), entry = exam.questions[exam.idx], q = entry.question;
   var sel = exam.picked[q.id], answered = examAnsweredCount(), flagged = examFlaggedCount();
   var left = exam.endsAt - Date.now(), total = exam.questions.length;
   var training = exam.mode === "training", en = examEn(q);
@@ -2187,7 +2279,7 @@ function finishExam(auto){
   exam.hintUsed = exam.mode === "training" ? examHintUsedCount() : 0;
   exam.hintStrong = exam.mode === "training" ? examHintStrongCount() : 0;
   if(!state.examResults || typeof state.examResults !== "object") state.examResults = {};
-  var id = COURSES[exam.courseIndex].id, prev = state.examResults[id] || {};
+  var id = examCourse(exam.courseIndex).id, prev = state.examResults[id] || {};
   var modes = (prev.modes && typeof prev.modes === "object") ? prev.modes : {};
   var prevMode = modes[exam.mode] || {};
   modes[exam.mode] = {
@@ -2215,7 +2307,7 @@ function finishExam(auto){
   save(); render(); window.scrollTo(0, 0);
 }
 function examResultHTML(ci){
-  var course = COURSES[ci], qs = exam.questions, score = exam.score, percent = exam.percent;
+  var course = examCourse(ci), qs = exam.questions, score = exam.score, percent = exam.percent;
   var points = exam.points, passed = points >= EXAM_PASS_POINTS;
   var modeResult = examModeResult(ci, exam.mode), bestPoints = examBestPoints(modeResult);
   var msg = percent >= 85 ? "ممتاز، جاهز تكمل بثقة"
